@@ -368,8 +368,11 @@ jobs:
             fi
           fi
           echo "$checksum" | sha256sum -c -
-          unzip -q "$archive" -d zig-test
-          echo "ZAKURO_PREPARE_CC=$(cygpath -w "$PWD/zig-test/${file%.zip}/zig.exe")" >> "$GITHUB_ENV"
+          "$SYSTEMROOT/System32/tar.exe" -xf "$archive" -C zig-test
+          compiler="$PWD/zig-test/${file%.zip}/zig.exe"
+          test -f "$compiler"
+          compiler_win=$(cygpath -w "$compiler")
+          echo "ZAKURO_PREPARE_CC=$compiler_win" >> "$GITHUB_ENV"
 
       - name: Check Easy Setup without a system compiler
         shell: pwsh
