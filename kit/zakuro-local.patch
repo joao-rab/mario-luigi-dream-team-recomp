@@ -7206,13 +7206,13 @@ index fd43d90..071cc29 100644
 +    ["Audio muted", "Áudio silenciado", "Audio silenciado", "Son coupé", "Ton aus", "Audio disattivato", "消音しました"],
 +    ["Audio unmuted", "Áudio reativado", "Audio activado", "Son rétabli", "Ton ein", "Audio riattivato", "消音を解除しました"],
 +    ["Back", "Voltar", "Volver", "Retour", "Zurück", "Indietro", "戻る"],
-+    ["{game} runs natively on this PC: the game's code was recompiled from your own copy into a program for this computer, and Zakuro plays the part of the rest of the 3DS around it.",
-+     "{game} roda nativamente neste PC: o código do jogo foi recompilado a partir da sua própria cópia em um programa para este computador, e o Zakuro faz o papel do resto do 3DS em volta dele.",
-+     "{game} se ejecuta de forma nativa en este PC: el código del juego se recompiló a partir de tu propia copia en un programa para este ordenador, y Zakuro hace el papel del resto de la 3DS a su alrededor.",
-+     "{game} tourne nativement sur ce PC : le code du jeu a été recompilé à partir de votre propre copie en un programme pour cet ordinateur, et Zakuro joue le rôle du reste de la 3DS autour de lui.",
-+     "{game} läuft nativ auf diesem PC: Der Code des Spiels wurde aus deiner eigenen Kopie in ein Programm für diesen Computer rekompiliert, und Zakuro übernimmt den Rest des 3DS drumherum.",
-+     "{game} gira in modo nativo su questo PC: il codice del gioco è stato ricompilato dalla tua copia in un programma per questo computer, e Zakuro fa la parte del resto del 3DS intorno a esso.",
-+     "{game} はこのPCでネイティブに動作します。ゲームのコードはあなた自身のコピーからこのコンピューター用のプログラムに再コンパイルされ、残りの3DSの役割はZakuroが担います。"],
++    ["{game} runs natively on this PC: the game's code was recompiled from your own copy into a program for this computer, and Zakuro-Plus plays the part of the rest of the 3DS around it.",
++     "{game} roda nativamente neste PC: o código do jogo foi recompilado a partir da sua própria cópia em um programa para este computador, e o Zakuro-Plus faz o papel do resto do 3DS em volta dele.",
++     "{game} se ejecuta de forma nativa en este PC: el código del juego se recompiló a partir de tu propia copia en un programa para este ordenador, y Zakuro-Plus hace el papel del resto de la 3DS a su alrededor.",
++     "{game} tourne nativement sur ce PC : le code du jeu a été recompilé à partir de votre propre copie en un programme pour cet ordinateur, et Zakuro-Plus joue le rôle du reste de la 3DS autour de lui.",
++     "{game} läuft nativ auf diesem PC: Der Code des Spiels wurde aus deiner eigenen Kopie in ein Programm für diesen Computer rekompiliert, und Zakuro-Plus übernimmt den Rest des 3DS drumherum.",
++     "{game} gira in modo nativo su questo PC: il codice del gioco è stato ricompilato dalla tua copia in un programma per questo computer, e Zakuro-Plus fa la parte del resto del 3DS intorno a esso.",
++     "{game} はこのPCでネイティブに動作します。ゲームのコードはあなた自身のコピーからこのコンピューター用のプログラムに再コンパイルされ、残りの3DSの役割はZakuro-Plusが担います。"],
 +    ["Use this menu for settings, cheats and save states. Saves, settings and logs are in the game data folder.", "Use este menu para acessar as configurações, os cheats e os estados salvos. Os saves, as configurações e os registros ficam na pasta de dados do jogo.", "Este menú incluye ajustes, trucos y estados guardados. Las partidas, ajustes y registros están en la carpeta de datos del juego.", "Ce menu regroupe les paramètres, les codes et les états sauvegardés. Les données du jeu contiennent les sauvegardes, les paramètres et les journaux.", "Hier findest du Einstellungen, Cheats und Speicherstände. Spielstände, Einstellungen und Protokolle liegen im Datenordner des Spiels.", "Qui trovi impostazioni, trucchi e stati salvati. La cartella dati contiene salvataggi, impostazioni e registri.", "このメニューでは設定、チート、ステートセーブが利用できます。セーブデータ、設定、ログはゲームのデータフォルダーにあります。"],
 +    ["Report a bug", "Reportar um bug", "Informar de un error", "Signaler un bug", "Fehler melden", "Segnala un bug", "不具合を報告"],
 +    ["Found something wrong? Open an issue on the project's page saying what happened and how to make it happen again. Copy info for a report first and paste it in: it has the game's details and the end of the log.",
@@ -7225,13 +7225,13 @@ index fd43d90..071cc29 100644
 +    ["Open the project's page", "Abrir a página do projeto", "Abrir la página del proyecto", "Ouvrir la page du projet", "Projektseite öffnen", "Apri la pagina del progetto", "プロジェクトのページを開く"],
 +    ["Open the logs folder", "Abrir a pasta de registros", "Abrir la carpeta de registros", "Ouvrir le dossier des journaux", "Protokollordner öffnen", "Apri la cartella dei registri", "ログフォルダーを開く"],
 +    ["Credits", "Créditos", "Créditos", "Crédits", "Mitwirkende", "Riconoscimenti", "クレジット"],
-+    ["Zakuro runs the game and 3dsrecomp recompiled it. The kit is free software under the GPL-3.0; Zakuro and 3dsrecomp are MIT-licensed.",
-+     "O Zakuro roda o jogo e o 3dsrecomp o recompilou. O kit é software livre sob a GPL-3.0; o Zakuro e o 3dsrecomp usam a licença MIT.",
-+     "Zakuro ejecuta el juego y 3dsrecomp lo recompiló. El kit es software libre bajo la GPL-3.0; Zakuro y 3dsrecomp usan la licencia MIT.",
-+     "Zakuro fait tourner le jeu et 3dsrecomp l’a recompilé. Le kit est un logiciel libre sous GPL-3.0 ; Zakuro et 3dsrecomp sont sous licence MIT.",
-+     "Zakuro führt das Spiel aus und 3dsrecomp hat es rekompiliert. Das Kit ist freie Software unter der GPL-3.0; Zakuro und 3dsrecomp stehen unter der MIT-Lizenz.",
-+     "Zakuro esegue il gioco e 3dsrecomp lo ha ricompilato. Il kit è software libero sotto GPL-3.0; Zakuro e 3dsrecomp sono sotto licenza MIT.",
-+     "ゲームを動かすのはZakuro、再コンパイルしたのは3dsrecompです。このキットはGPL-3.0のフリーソフトウェアで、Zakuroと3dsrecompはMITライセンスです。"],
++    ["Zakuro-Plus runs the game and 3dsrecomp recompiled it. The kit is free software under the GPL-3.0; Zakuro-Plus and 3dsrecomp are MIT-licensed.",
++     "O Zakuro-Plus roda o jogo e o 3dsrecomp o recompilou. O kit é software livre sob a GPL-3.0; o Zakuro-Plus e o 3dsrecomp usam a licença MIT.",
++     "Zakuro-Plus ejecuta el juego y 3dsrecomp lo recompiló. El kit es software libre bajo la GPL-3.0; Zakuro-Plus y 3dsrecomp usan la licencia MIT.",
++     "Zakuro-Plus fait tourner le jeu et 3dsrecomp l’a recompilé. Le kit est un logiciel libre sous GPL-3.0 ; Zakuro-Plus et 3dsrecomp sont sous licence MIT.",
++     "Zakuro-Plus führt das Spiel aus und 3dsrecomp hat es rekompiliert. Das Kit ist freie Software unter der GPL-3.0; Zakuro-Plus und 3dsrecomp stehen unter der MIT-Lizenz.",
++     "Zakuro-Plus esegue il gioco e 3dsrecomp lo ha ricompilato. Il kit è software libero sotto GPL-3.0; Zakuro-Plus e 3dsrecomp sono sotto licenza MIT.",
++     "ゲームを動かすのはZakuro-Plus、再コンパイルしたのは3dsrecompです。このキットはGPL-3.0のフリーソフトウェアで、Zakuro-Plusと3dsrecompはMITライセンスです。"],
 +    ["The frame rate code was made for this kit.",
 +     "O código de taxa de quadros foi feito para este kit.",
 +     "El código de fotogramas por segundo se hizo para este kit.",
@@ -7577,7 +7577,7 @@ index 8f659b3..cd9065c 100644
          for (i, name) in names.iter().enumerate() {
              let chosen = *index == i;
 diff --git a/crates/zakuro/src/menus.rs b/crates/zakuro/src/menus.rs
-index a3479cf..d5f0924 100644
+index a3479cf..6c7a39d 100644
 --- a/crates/zakuro/src/menus.rs
 +++ b/crates/zakuro/src/menus.rs
 @@ -14,7 +14,7 @@ use crate::look;
@@ -7678,7 +7678,19 @@ index a3479cf..d5f0924 100644
          // the game dimmed behind the menu, and the menu itself out of the way while settings or cheats are open over it
          if self.settings_open {
              ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::new("dim")))
-@@ -557,14 +561,9 @@ impl Menus {
+@@ -511,7 +515,10 @@ impl Menus {
+                 ui.horizontal(|ui| {
+                     ui.vertical(|ui| {
+                         ui.spacing_mut().item_spacing.y = 2.0;
+-                        ui.label(RichText::new(name).heading());
++                        ui.set_max_width((width - 105.0).max(120.0));
++                        let version = option_env!("ZAKURO_KIT_VERSION").unwrap_or("dev");
++                        let title = format!("Mario & Luigi Dream Team - Recomp v{version}");
++                        ui.label(RichText::new(title).heading());
+                         let (text, color) = if recompiled { ("Recompiled code", look::ACCENT) } else { ("Interpreter", look::WARN) };
+                         ui.label(RichText::new(text).small().color(color));
+                     });
+@@ -557,14 +564,9 @@ impl Menus {
                      if look::wide(ui, "Fullscreen", look::Kind::Plain) {
                          actions.push(Action::Fullscreen);
                      }
@@ -7696,7 +7708,7 @@ index a3479cf..d5f0924 100644
                      }
                      if !zakuro_core::game_layout() && look::wide(ui, "Back to the library", look::Kind::Plain) {
                          actions.push(Action::Library);
-@@ -618,6 +617,62 @@ impl Menus {
+@@ -618,6 +620,62 @@ impl Menus {
          actions
      }
  
@@ -7718,14 +7730,14 @@ index a3479cf..d5f0924 100644
 +                    ui.vertical(|ui| {
 +                        ui.spacing_mut().item_spacing.y = 2.0;
 +                        ui.label(RichText::new(tr("Help")).color(look::ACCENT).heading());
-+                        let line = format!("{game}  ·  Zakuro Plus {}", env!("CARGO_PKG_VERSION"));
++                        let line = format!("{game}  ·  Zakuro-Plus {}", env!("CARGO_PKG_VERSION"));
 +                        ui.label(RichText::new(line).small().color(look::WEAK));
 +                    });
 +                });
 +                ui.add_space(4.0);
 +                egui::ScrollArea::vertical().max_height(room).min_scrolled_height(room.min(460.0)).show(ui, |ui| {
 +                    ui.set_width(ui.available_width());
-+                    ui.label(trf("{game} runs natively on this PC: the game's code was recompiled from your own copy into a program for this computer, and Zakuro plays the part of the rest of the 3DS around it.", &[("game", &game)]));
++                    ui.label(trf("{game} runs natively on this PC: the game's code was recompiled from your own copy into a program for this computer, and Zakuro-Plus plays the part of the rest of the 3DS around it.", &[("game", &game)]));
 +                    ui.label(RichText::new(tr("Use this menu for settings, cheats and save states. Saves, settings and logs are in the game data folder.")).color(look::WEAK));
 +                    look::section(ui, "Report a bug");
 +                    ui.label(tr("Found something wrong? Open an issue on the project's page saying what happened and how to make it happen again. Copy info for a report first and paste it in: it has the game's details and the end of the log."));
@@ -7742,7 +7754,7 @@ index a3479cf..d5f0924 100644
 +                    });
 +                    look::section(ui, "Credits");
 +                    let fps = "The frame rate code was made for this kit.";
-+                    ui.label(RichText::new(format!("{} {}", tr("Zakuro runs the game and 3dsrecomp recompiled it. The kit is free software under the GPL-3.0; Zakuro and 3dsrecomp are MIT-licensed."), tr(fps))).color(look::WEAK));
++                    ui.label(RichText::new(format!("{} {}", tr("Zakuro-Plus runs the game and 3dsrecomp recompiled it. The kit is free software under the GPL-3.0; Zakuro-Plus and 3dsrecomp are MIT-licensed."), tr(fps))).color(look::WEAK));
 +                    ui.add_space(4.0);
 +                    let link = ui.add(egui::Button::new(RichText::new(url).color(look::ACCENT).underline()).frame(false));
 +                    if link.on_hover_text(tr("Open the project's page")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
@@ -7759,16 +7771,26 @@ index a3479cf..d5f0924 100644
      /// the cheats window over a game, when open, its cheats by name, if each is on, and their notes
      pub fn cheats(&mut self, ctx: &egui::Context, cheats: &[CheatView]) -> Vec<Action> {
          let mut actions = Vec::new();
-@@ -826,7 +881,7 @@ impl Menus {
-                     });
-                 });
+@@ -817,16 +875,9 @@ impl Menus {
+             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
+             .fixed_size([width - 36.0, height - 36.0])
+             .show(ctx, |ui| {
+-                ui.horizontal(|ui| {
+-                    ui.label(RichText::new(tr("Settings")).color(look::ACCENT).heading());
+-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+-                        let title = if self.game_name.is_empty() { "Zakuro".to_owned() } else { self.game_name.clone() };
+-                        // local: a game program's version first
+-                        ui.label(RichText::new(format!("{title}  ·  Zakuro {}", env!("CARGO_PKG_VERSION"))).color(look::WEAK));
+-                    });
+-                });
++                ui.label(RichText::new(tr("Settings")).color(look::ACCENT).heading());
                  ui.add_space(4.0);
 -                const TABS: [&str; SETTINGS_TABS] = ["Display", "Graphics", "Textures", "System", "Sound", "Controls", "Shortcuts"];
 +                const TABS: [&str; SETTINGS_TABS] = ["Display", "Graphics", "Textures", "System", "Sound", "Controls", "Shortcuts", "Mods"];
                  look::tabs(ui, &mut self.tab, &TABS);
                  ui.add_space(6.0);
                  let body = (height - 36.0 - 130.0).max(120.0);
-@@ -841,9 +896,10 @@ impl Menus {
+@@ -841,9 +892,10 @@ impl Menus {
                                  0 => self.display_tab(ui, settings, &mut help),
                                  1 => graphics_tab(ui, settings, &mut help),
                                  2 => textures_tab(ui, settings, &mut help, &mut actions),
@@ -7780,7 +7802,7 @@ index a3479cf..d5f0924 100644
                                  _ => self.shortcuts_tab(ui, settings, &mut help),
                              }
                              crate::look::pad_reveal(ui);
-@@ -893,6 +949,33 @@ impl Menus {
+@@ -893,6 +945,33 @@ impl Menus {
          actions
      }
  
@@ -7814,7 +7836,7 @@ index a3479cf..d5f0924 100644
      /// window size and how the screens are laid out
      fn display_tab(&mut self, ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
          // local: the menus' language, the setups' ones; the change shows on the next frame
-@@ -1038,20 +1121,6 @@ impl Menus {
+@@ -1038,20 +1117,6 @@ impl Menus {
          look::row(ui, help, "Swap confirm and cancel", "", "Which button confirms in these menus. Off: A confirms and B cancels, as on a Nintendo controller. On: the other way round, for a PlayStation controller where X should confirm and O cancel. The game's buttons don't change.", |ui| {
              look::switch(ui, &mut settings.pad_swap_confirm);
          });
@@ -7835,7 +7857,7 @@ index a3479cf..d5f0924 100644
          let raw = settings.pad.raw.clone();
          egui::Grid::new("controller").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
              for (i, (name, button)) in settings.pad.all_mut().into_iter().enumerate() {
-@@ -1305,11 +1374,12 @@ impl Menus {
+@@ -1305,11 +1370,12 @@ impl Menus {
  fn tab_help(tab: usize) -> &'static str {
      match tab {
          0 => "The window and how the console's two screens are laid out in it, and the menus' language.",
@@ -7850,7 +7872,7 @@ index a3479cf..d5f0924 100644
          _ => "Zakuro's own shortcuts, on the keyboard and on a controller. A controller shortcut can be one button or two held together, like L2 + R2 or L3 + R3. Esc always opens the menu.",
      }
  }
-@@ -1327,20 +1397,6 @@ fn graphics_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
+@@ -1327,20 +1393,6 @@ fn graphics_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
      look::row(ui, help, "Internal resolution", "of the 3D", "How many times the console's resolution the 3D is drawn at. Past what the window shows, the extra pixels smooth the edges, at a cost to the GPU that grows fast.", |ui| {
          ui.add_enabled_ui(gpu, |ui| look::pick(ui, &mut settings.resolution, &SCALES));
      });
@@ -7871,7 +7893,7 @@ index a3479cf..d5f0924 100644
  }
  
  fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, actions: &mut Vec<Action>) {
-@@ -1367,7 +1423,7 @@ fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, a
+@@ -1367,7 +1419,7 @@ fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, a
      });
  }
  
@@ -7880,7 +7902,7 @@ index a3479cf..d5f0924 100644
      look::section(ui, "Console");
      look::row(ui, help, "CPU clock", "an overclock", "Lets the console's CPU do more between two refreshes, like Citra's clock setting: games that slow down where there's a lot going on (battles, busy places, a higher frame rate) keep their speed. Only the recompiled code runs faster. Higher costs your PC more, and a game that times itself by how much its CPU gets done could act up; 100% is the console's.", |ui| {
          look::segments(ui, &mut settings.cpu_clock, &[(100u32, "100%"), (150, "150%"), (200, "200%"), (300, "300%")]);
-@@ -1385,44 +1441,6 @@ fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, act
+@@ -1385,44 +1437,6 @@ fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, act
      look::row(ui, help, "Fast forward limit", "a shortcut toggles it", "Maximum speed relative to normal play. 200% is twice as fast. Click to type a percentage or drag to adjust. The sound plays sped up by the same amount at its normal pitch. Tab or R3 toggle it by default (Settings > Shortcuts).", |ui| {
          ui.add(egui::DragValue::new(&mut settings.fast_forward_percent).range(100..=u32::MAX).speed(1.0).suffix("%").update_while_editing(false));
      });
@@ -7925,7 +7947,7 @@ index a3479cf..d5f0924 100644
  }
  
  fn sound_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
-@@ -1789,6 +1807,11 @@ mod pad_tests {
+@@ -1789,6 +1803,11 @@ mod pad_tests {
      fn the_focus_walks_every_tab_and_stays_in_view() {
          for tab in 0..SETTINGS_TABS {
              let mut run = Run::new(tab);

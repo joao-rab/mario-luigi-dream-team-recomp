@@ -4,7 +4,7 @@ name: PC kits
 on:
   push:
     branches: ['**']
-    tags: ['v[0-9]*']
+    tags: ['v[0-9]*', '[0-9]*.[0-9]*']
     paths:
       - '.github/workflows/build.yml'
       - 'kit/**'
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Package version, for example v1.0'
+        description: 'Package version, for example 1.0 or v1.0'
         required: true
         type: string
 
@@ -48,7 +48,7 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_TYPE" != branch || "$GITHUB_EVENT_NAME" != push ]]; then exit 0; fi
           tags=$(gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq ".[] | select(.commit.sha == \"$GITHUB_SHA\") | .name")
-          if echo "$tags" | grep -Eq '^v[0-9]'; then
+          if echo "$tags" | grep -Eq '^v?[0-9]+[.][0-9]+'; then
             echo 'build=false' >> "$GITHUB_OUTPUT"
           else
             echo 'build=true' >> "$GITHUB_OUTPUT"
@@ -58,6 +58,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.build != 'false'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     container: ubuntu:22.04
     timeout-minutes: 60
     steps:
@@ -88,6 +90,7 @@ jobs:
             base=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo v0.0)
             version="$base-preview.$(echo "$GITHUB_SHA" | cut -c1-7)"
           fi
+          version="v${version#v}"
           printf '%s\n' "$version" | grep -Eq '^v[0-9]+([.][0-9]+)*([-+][a-zA-Z0-9.-]+)?$' || exit 1
           test "$(printf '%s' "$version" | wc -l)" -eq 0
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -211,6 +214,7 @@ jobs:
           else
             version="v0.0-preview.${GITHUB_SHA:0:7}"
           fi
+          version="v${version#v}"
           printf '%s\n' "$version" | grep -Eq '^v[0-9]+([.][0-9]+)*([-+][a-zA-Z0-9.-]+)?$' || exit 1
           test "$(printf '%s' "$version" | wc -l)" -eq 0
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -387,7 +391,7 @@ jobs:
     # a version tag, or a run started by hand with a version: the draft's tag is made when it is published
     if: github.ref_type == 'tag' || inputs.version != ''
     env:
-      TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+      TAG: ${{ needs.build.outputs.version }}
     needs: [build, windows-test]
     runs-on: ubuntu-latest
     permissions:
@@ -413,7 +417,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: ${{ env.TAG }}
-          tag_name: ${{ env.TAG }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || env.TAG }}
           target_commitish: ${{ github.sha }}
           body_path: docs/releases/${{ env.TAG }}.md
           draft: true
