@@ -25,9 +25,9 @@ This kit supports the **European release** (`00040000000D9000`) and the optional
 ## Installing
 
 1. Download the Windows x64 ZIP from [Releases](https://github.com/joao-rab/mario-luigi-dream-team-recomp/releases) or use the artifact from a successful [PC kits run](https://github.com/joao-rab/mario-luigi-dream-team-recomp/actions/workflows/build.yml). Extract the full package. If you downloaded an Actions artifact, extract the ZIP inside it as well.
-2. Open **MarioLuigiDreamTeam-Setup.exe**. Keep the `files` folder beside it. The language menu in the upper right changes the setup language.
+2. Open **MarioLuigiDreamTeam.exe**. On first launch it opens the graphical setup. Keep `SDL3.dll`, the licenses and the `files` folder beside it. The helper `files/3dsrecomp.exe` runs automatically. The language menu in the upper right changes the setup language.
 3. Fill in the fields below and click **Install**. The build log shows the current step.
-4. Click **Play** or open `MarioLuigiDreamTeam.exe` in the finished installation.
+4. Click **Play** or open `MarioLuigiDreamTeam.exe` in the finished installation. That copy starts the game directly. If you installed to another folder, the original extracted copy still opens setup.
 
 | Setup field | What to select |
 | --- | --- |
@@ -38,13 +38,13 @@ This kit supports the **European release** (`00040000000D9000`) and the optional
 
 ### Updating and recompiling
 
-Run the setup again with the same destination to upgrade the program. **Select the update again if you want to keep playing 1.1.** Leaving that field empty removes the installed update. The installer manages the contents of `game/`, so store your original dumps elsewhere.
+To upgrade, extract the new package and run its `MarioLuigiDreamTeam.exe --setup` with the existing installation as the destination. Close the game first. To recompile with the installed version, run `MarioLuigiDreamTeam.exe --setup` in the installation folder. **Select the update again if you want to keep playing 1.1.** Leaving that field empty removes the installed update. The installer manages the contents of `game/`, so store your original dumps elsewhere.
 
 Back up your saves before switching versions. The runtime records hints in `recompiled/` while you play. A later build of the same game version can use those hints.
 
 ## RecompLauncher
 
-Open the extracted Windows package or Linux build in [RecompLauncher](https://recomplauncher.com) and choose **Easy Setup**. Select your decrypted EUR base game. The program keeps a copy in `game/game.3ds` and builds a native library under the launcher's data folder.
+On Windows the launcher runs the same executable with `--prepare`, bypassing the graphical installer. Open the extracted Windows package or Linux build in [RecompLauncher](https://recomplauncher.com) and choose **Easy Setup**. Select your decrypted EUR base game. The program keeps a copy in `game/game.3ds` and builds a native library under the launcher's data folder.
 
 For update 1.1, place your decrypted update at `game/update.cia` in that data folder and run preparation again. Rebuild from the launcher after adding or removing an update or executable mod.
 
@@ -68,7 +68,8 @@ Standalone Linux builds keep data under `${XDG_DATA_HOME:-$HOME/.local/share}/ma
 
 ```text
 MarioLuigiDreamTeam2/
-├── MarioLuigiDreamTeam.exe         Windows game program
+├── MarioLuigiDreamTeam.exe         Windows game and graphical setup
+├── files/3dsrecomp.exe             Graphical setup helper on Windows
 ├── SDL3.dll                        Controller support on Windows
 ├── game/                           Base game and optional update.cia
 ├── recompiled/                     00040000000D9000.dll (.so on Linux) and build hints
@@ -165,6 +166,7 @@ To prepare a portable Windows installation without the graphical setup, open Pow
 
 | Argument | Effect |
 | --- | --- |
+| `--setup` | Reopen the graphical installer on Windows (use this flag alone) |
 | `--prepare` | Build the library or reuse the retained copy when no game path is supplied |
 | `--game=PATH` | Select a game file |
 | `--data-dir PATH` | Select the data directory for this run |
@@ -184,7 +186,14 @@ git -C ../dreamteam-runtime apply "$PWD/kit/recomplauncher.patch"
 (cd ../dreamteam-runtime && cargo +1.100.1 build --release --locked -p zakuro-standalone)
 ```
 
-The [workflow](.github/workflows/build.yml) contains the Linux dependencies, Windows cross-compiler steps and packaging commands. The Windows GUI installer also uses 3dsrecomp at 730fbac3b104a904d1a3d2faab8b3c903fad7a09 with kit/3dsrecomp-local.patch. The portable program has its own preparation path.
+The [workflow](.github/workflows/build.yml) contains the Linux dependencies, Windows cross-compiler steps and packaging commands. For the unified Windows build, replace the last Cargo command above with the following commands on Linux with MinGW-w64 and the Rust Windows GNU target installed.
+
+```sh
+git -C ../dreamteam-runtime apply "$PWD/kit/setup/standalone.patch"
+sh kit/setup/build_setup.sh ../dreamteam-runtime ../dreamteam-target v1.0
+```
+
+The Windows GUI installer also uses 3dsrecomp at 730fbac3b104a904d1a3d2faab8b3c903fad7a09 with kit/3dsrecomp-local.patch. The portable program has its own preparation path.
 
 Pushes that change the kit, launcher manifest or workflow build test artifacts. A version tag such as v1.0 or a manual versioned run stages a draft release after both platforms pass the synthetic preparation tests.
 

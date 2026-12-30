@@ -1,0 +1,34 @@
+--- a/crates/zakuro-standalone/src/main.rs
++++ b/crates/zakuro-standalone/src/main.rs
+@@ -68,6 +68,23 @@
+     if managed && root.is_none() {
+         return Err("RecompLauncher did not provide a data folder.".into());
+     }
++    // Only an unmanaged launch without arguments may enter the GUI automatically.
++    // Compiler subprocesses have already returned. Easy Setup owns its data folder.
++    if !managed && root.is_none() {
++        let explicit = cli.len() == 1 && cli.peek().is_some_and(|arg| arg == "--setup");
++        let first_run = cli.peek().is_none()
++            && (saved_game(bin).is_none() || !bin.join("recompiled/00040000000D9000.dll").is_file());
++        if explicit || first_run {
++            unsafe extern "C" {
++                fn dream_team_setup() -> std::ffi::c_int;
++            }
++            // The linked Win32 frontend runs on this thread before SDL starts.
++            return match unsafe { dream_team_setup() } {
++                0 => Ok(()),
++                _ => Err("Could not open the Dream Team setup window.".into()),
++            };
++        }
++    }
+     let mut dir = root.map(PathBuf::from).unwrap_or_else(|| bin.to_owned());
+     let mut preparing = false;
+     let mut copy = None;
+@@ -76,6 +93,7 @@
+         match arg.to_str() {
+             Some("--help" | "-h") => {
+                 println!("{game} Recomp v{version}\n\
++                    MarioLuigiDreamTeam.exe --setup\n\
+                     zakuro-standalone --prepare [--game=PATH] [--data-dir PATH]\n\
+                     zakuro-standalone [--data-dir PATH] [--fullscreen] [--interpreter]", game = CONFIG.name, version = CONFIG.version);
+                 return Ok(());

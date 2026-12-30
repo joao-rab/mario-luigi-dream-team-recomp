@@ -255,7 +255,7 @@ jobs:
           key: cargo-v2-windows-1.100.1-${{ env.CARGO_PROFILE_RELEASE_LTO }}-${{ env.ZAKURO_COMMIT }}-${{ env.RECOMP_COMMIT }}-${{ hashFiles('kit/*.patch') }}
           restore-keys: cargo-v2-windows-1.100.1-${{ env.CARGO_PROFILE_RELEASE_LTO }}-${{ env.ZAKURO_COMMIT }}-${{ env.RECOMP_COMMIT }}-
 
-      - name: Build the portable game
+      - name: Link the game and graphical setup
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -263,11 +263,10 @@ jobs:
           git -C "$RUNNER_TEMP/zakuro" checkout "$ZAKURO_COMMIT"
           git -C "$RUNNER_TEMP/zakuro" apply --whitespace=nowarn "$GITHUB_WORKSPACE/kit/zakuro-local.patch"
           git -C "$RUNNER_TEMP/zakuro" apply --whitespace=nowarn "$GITHUB_WORKSPACE/kit/recomplauncher.patch"
-          cd "$RUNNER_TEMP/zakuro"
-          RUSTFLAGS='-C link-self-contained=no' CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=true \
-            ZAKURO_KIT_VERSION="${VERSION#v}" cargo +"$RUST_VERSION" build --target-dir "$RUNNER_TEMP/cargo-target" --locked --release --target "$TARGET" -p zakuro-standalone
+          git -C "$RUNNER_TEMP/zakuro" apply "$GITHUB_WORKSPACE/kit/setup/standalone.patch"
+          sh kit/setup/build_setup.sh "$RUNNER_TEMP/zakuro" "$RUNNER_TEMP/cargo-target" "$VERSION"
 
-      - name: Build the setup
+      - name: Build the graphical setup's recompilation helper
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -275,10 +274,6 @@ jobs:
           git -C "$RUNNER_TEMP/recomp" checkout "$RECOMP_COMMIT"
           git -C "$RUNNER_TEMP/recomp" apply "$GITHUB_WORKSPACE/kit/3dsrecomp-local.patch"
           (cd "$RUNNER_TEMP/recomp" && RUSTFLAGS='-C link-self-contained=no' CARGO_PROFILE_RELEASE_STRIP=true cargo +"$RUST_VERSION" build --target-dir "$RUNNER_TEMP/recomp-target" --release --locked --target "$TARGET" --bin 3dsrecomp)
-          sed -i "s/0.1-test/${VERSION#v}/g" kit/setup/setup.c
-          GAME_EXE="$RUNNER_TEMP/cargo-target/$TARGET/release/$BIN.exe" sh kit/setup/build_setup.sh
-          mv "$EXE-Setup.exe" "$RUNNER_TEMP/$EXE-Setup.exe"
-          file "$RUNNER_TEMP/$EXE-Setup.exe" | grep -F 'x86-64'
 
       - name: Cache SDL3
         uses: actions/cache@v4
@@ -299,15 +294,13 @@ jobs:
 
           package="$EXE-$VERSION-windows-x64"
           mkdir -p "dist/$package"
-          # the setup (the GUI install, GitHub's way) and the program it installs (also what RecompLauncher runs)
-          cp "$RUNNER_TEMP/$EXE-Setup.exe" README.md LICENSE recomplauncher.json "dist/$package/"
+          cp README.md LICENSE recomplauncher.json "dist/$package/"
           cp "$RUNNER_TEMP/cargo-target/$TARGET/release/$BIN.exe" "dist/$package/$EXE.exe"
           mkdir -p "dist/$package/files"
           cp files/Zakuro-LICENSE.txt files/SDL3-LICENSE.txt "dist/$package/"
-          cp files/*-LICENSE.txt "$RUNNER_TEMP/recomp-target/$TARGET/release/3dsrecomp.exe" "dist/$package/files/"
+          cp "$RUNNER_TEMP/recomp-target/$TARGET/release/3dsrecomp.exe" "dist/$package/files/"
           unzip -p "$archive" "SDL3-$SDL_VERSION/x86_64-w64-mingw32/bin/SDL3.dll" > "dist/$package/SDL3.dll"
-          cp "dist/$package/SDL3.dll" "dist/$package/files/"
-          for binary in "dist/$package/files/3dsrecomp.exe" "dist/$package/$EXE.exe" "dist/$package/$EXE-Setup.exe" "dist/$package/SDL3.dll"; do
+          for binary in "dist/$package/files/3dsrecomp.exe" "dist/$package/$EXE.exe" "dist/$package/SDL3.dll"; do
             file "$binary" | grep -F 'x86-64'
           done
           (cd dist && zip -qr "$package.zip" "$package" && unzip -tq "$package.zip")
@@ -341,7 +334,10 @@ jobs:
           tar.exe -xf $zip.FullName -C unpacked
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $game = Join-Path unpacked $zip.BaseName
-          if (-not (Test-Path -LiteralPath (Join-Path $game "$env:EXE-Setup.exe"))) { Write-Error 'The setup is missing from the ZIP'; exit 1 }
+          $apps = @(Get-ChildItem -LiteralPath $game -File -Filter '*.exe')
+          if ($apps.Count -ne 1 -or $apps[0].Name -ne "$env:EXE.exe") { throw 'Expected one game executable at ZIP root' }
+          python kit/setup/test-window.py $apps[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path -LiteralPath (Join-Path $game 'files/3dsrecomp.exe'))) { throw 'Missing setup compiler' }
           python kit/test-prepare.py (Join-Path $game "$env:EXE.exe")
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

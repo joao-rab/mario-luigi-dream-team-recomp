@@ -1,8 +1,8 @@
-/* MarioLuigiDreamTeam-Setup.exe: builds a playable Mario & Luigi: Dream Team Bros. folder from the player's own copy.
+/* MarioLuigiDreamTeam.exe --setup: builds a playable Mario & Luigi: Dream Team Bros. folder from the player's own copy.
  * The window is the Tales of Hearts R kit's setup design (design.h, languages.h); the steps run here, on a thread:
  *   1. checks the ROM (a 3DS title, decrypted) and the compiler; with none on the machine, and the player's yes, Zig is
  *      downloaded into _build (as Zakuro does: Zig's mirrors, then ziglang.org, checked against its SHA-256)
- *   2. writes the program (MarioLuigiDreamTeam.exe, carried inside this setup) and copies the ROM into the install folder (game\)
+ *   2. copies this executable and its support files and copies the ROM into the install folder (game\)
  *   3. 3dsrecomp build <ROM> <install>\_build\out: the game's code to C, compiled into a DLL
  *   4. the DLL into recompiled\. D-pad movement is built into Settings > Mods.
  *   5. _build deleted (Zig with it), unless "Keep build files"
@@ -379,19 +379,27 @@ static int get_zig(const wchar_t *work, wchar_t *out) {
 
 static int step(int n) { PostMessageW(hwnd, WM_APP_STEP, n, 0); post(L"%ls\n", T->steps[n]); return !cancel; }
 
-/* the game's program travels inside the setup (resource 2, RCDATA), so the kit has no copy of it lying around */
-static BOOL unpack_game(const wchar_t *to) {
-	HRSRC r = FindResourceW(NULL, MAKEINTRESOURCEW(2), MAKEINTRESOURCEW(10));
-	HGLOBAL g = r ? LoadResource(NULL, r) : NULL;
-	const void *data = g ? LockResource(g) : NULL;
-	DWORD size = r ? SizeofResource(NULL, r) : 0, done = 0;
-	if (!data || !size) { SetLastError(ERROR_RESOURCE_DATA_NOT_FOUND); return FALSE; }
-	HANDLE f = CreateFileW(to, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	if (f == INVALID_HANDLE_VALUE) return FALSE;
-	BOOL ok = WriteFile(f, data, size, &done, NULL) && done == size;
-	CloseHandle(f);
-	if (!ok) DeleteFileW(to);
-	return ok;
+/* Keep the installer usable from either the ZIP or the installed copy.
+ * Never overwrite a running executable or its loaded SDL library in place. */
+static BOOL install_program(void) {
+	wchar_t src[MAX_PATH], dst[MAX_PATH];
+	if (!GetModuleFileNameW(NULL, src, MAX_PATH)) return FALSE;
+	swprintf(dst, MAX_PATH, L"%ls\\MarioLuigiDreamTeam.exe", a_dest);
+	if (!_wcsicmp(here, a_dest)) return TRUE;
+	if (!CopyFileW(src, dst, FALSE)) return FALSE;
+	swprintf(dst, MAX_PATH, L"%ls\\files", a_dest);
+	mkdirs(dst);
+	const wchar_t *files[] = { L"SDL3.dll", L"SDL3-LICENSE.txt", L"Zakuro-LICENSE.txt",
+		L"files\\3dsrecomp.exe", L"LICENSE", 0 };
+	for (int i = 0; files[i]; ++i) {
+		full(files[i], src);
+		swprintf(dst, MAX_PATH, L"%ls\\%ls", a_dest, files[i]);
+		if (!CopyFileW(src, dst, FALSE)) {
+			post(L"ERROR: could not copy %ls (error %lu)\n", src, GetLastError());
+			return FALSE;
+		}
+	}
+	return TRUE;
 }
 
 static DWORD WINAPI worker(LPVOID arg) {
@@ -419,21 +427,10 @@ static DWORD WINAPI worker(LPVOID arg) {
 	mkdirs(a_dest);
 	const wchar_t *subs[] = { L"game", L"recompiled", L"saves", L"textures", L"cheats", L"states", L"logs", L"data", 0 };
 	for (int i = 0; subs[i]; i++) { swprintf(t, MAX_PATH, L"%ls\\%ls", a_dest, subs[i]); mkdirs(t); }
-	swprintf(t, MAX_PATH, L"%ls\\MarioLuigiDreamTeam.exe", a_dest);
-    wchar_t sdl_from[MAX_PATH], sdl_to[MAX_PATH];
-    full(L"files\\SDL3.dll", sdl_from);
-    swprintf(sdl_to, MAX_PATH, L"%ls\\SDL3.dll", a_dest);
-    if (!CopyFileW(sdl_from, sdl_to, FALSE)) {
-        post(L"ERROR: could not install SDL3.dll (error %lu). Check the files folder and close the game.\n", GetLastError());
-        goto end;
-    }
-    full(L"files\\SDL3-LICENSE.txt", sdl_from);
-    swprintf(sdl_to, MAX_PATH, L"%ls\\SDL3-LICENSE.txt", a_dest);
-    if (!CopyFileW(sdl_from, sdl_to, FALSE)) {
-        post(L"ERROR: could not copy SDL3-LICENSE.txt (error %lu)\n", GetLastError());
-        goto end;
-    }
-	if (!unpack_game(t)) { post(L"ERROR: could not write %ls (error %lu; is the game open?)\n", t, GetLastError()); goto end; }
+	if (!install_program()) {
+		post(L"ERROR: could not install the program (error %lu). Close the game and check the extracted files.\n", GetLastError());
+		goto end;
+	}
 	{	/* Trace.cmd: the game w/ Zakuro's frame pacing tracer, see the kit's README */
 		static const char TRACE[] = "@echo off\r\nrem Starts the game with Zakuro's frame pacing tracer: every 5 seconds logs\\zakuro.log gets the pictures\r\nrem a second, the waits by caller and the changes of the words in ZAKURO_TRACE_WATCH (hex, comma separated).\r\nset ZAKURO_TRACE_FRAMES=1\r\nstart \"\" \"%~dp0MarioLuigiDreamTeam.exe\" %*\r\n";
 		wchar_t tc[MAX_PATH]; swprintf(tc, MAX_PATH, L"%ls\\Trace.cmd", a_dest);
@@ -503,6 +500,9 @@ static DWORD WINAPI worker(LPVOID arg) {
 		DeleteFileW(old); MoveFileW(dst, old);   /* (a running game keeps the one it loaded) */
 		if (!CopyFileW(lib, dst, FALSE)) { post(L"ERROR: could not copy the library to %ls (error %lu)\n", dst, GetLastError()); goto end; }
 		DeleteFileW(old);
+		/* --prepare stamps refer to the previous portable build. */
+		swprintf(t, MAX_PATH, L"%ls\\prepared-version", a_dest);
+		DeleteFileW(t);
 		post(L"  recompiled\\%016llX.dll\n", id);
 		if (updated != exists(mark)) {
 			wchar_t states[MAX_PATH]; swprintf(states, MAX_PATH, L"%ls\\states\\*", a_dest);
@@ -559,8 +559,14 @@ static void load_fields(void) {
 	GetPrivateProfileStringW(L"setup", L"lang", L"en", v, 8, ini);
 	for (int i = 0; i < LANGS; i++) { SendMessageW(lang, CB_ADDSTRING, 0, (LPARAM)languages[i].name); if (!_wcsicmp(v, languages[i].code)) T = &languages[i]; }
 	SendMessageW(lang, CB_SETCURSEL, T - languages, 0);
-	if (!GetWindowTextLengthW(h_edit[F_ROM])) {   /* (a ROM beside the kit) */
-		const wchar_t *pats[] = { L"..\\*Dream Team*.cci", L"..\\*Dream Team*.3ds", L"*Dream Team*.cci", L"*Dream Team*.3ds", 0 };
+	full(L"recompiled\\00040000000D9000.dll", t);
+	if (exists(t) && !GetWindowTextLengthW(h_edit[F_DEST])) {
+		SetWindowTextW(h_edit[F_DEST], here);
+		full(L"game\\update.cia", t);
+		if (exists(t)) SetWindowTextW(h_edit[F_UPD], t);
+	}
+	if (!GetWindowTextLengthW(h_edit[F_ROM])) {
+		const wchar_t *pats[] = { L"game\\*.3ds", L"game\\*.cci", L"game\\*.cxi", L"..\\*Dream Team*.cci", L"..\\*Dream Team*.3ds", L"*Dream Team*.cci", L"*Dream Team*.3ds", 0 };
 		for (int i = 0; pats[i]; i++) {
 			wchar_t pat[MAX_PATH]; full(pats[i], pat); WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(pat, &fd);
 			if (h != INVALID_HANDLE_VALUE) { wchar_t *s = wcsrchr(pat, L'\\'); *s = 0; swprintf(t, MAX_PATH, L"%ls\\%ls", pat, fd.cFileName); FindClose(h); SetWindowTextW(h_edit[F_ROM], t); break; }
@@ -585,8 +591,10 @@ static void start(void) {
 	}
 	if (!*a_dest) { MessageBoxW(hwnd, T->need[F_DEST], T->title, MB_ICONWARNING); SetFocus(h_edit[F_DEST]); return; }
 	wchar_t d[MAX_PATH]; if (GetFullPathNameW(a_dest, MAX_PATH, d, NULL)) wcscpy(a_dest, d);
+	size_t len = wcslen(a_dest);
+	while (len > 3 && a_dest[len - 1] == L'\\') a_dest[--len] = 0;
 	wchar_t original[MAX_PATH]; full(L"..\\MarioLuigiDreamTeam", original);
-    if (!_wcsicmp(a_dest, original) || (!_wcsnicmp(a_dest, original, wcslen(original)) && a_dest[wcslen(original)] == L'\\')) {
+    if (_wcsicmp(a_dest, here) && (!_wcsicmp(a_dest, original) || (!_wcsnicmp(a_dest, original, wcslen(original)) && a_dest[wcslen(original)] == L'\\'))) {
         MessageBoxW(hwnd, L"Choose a separate folder for Zakuro Plus.", T->title, MB_ICONWARNING); return;
     }
     if (wcslen(a_dest) > MAX_PATH - 80) { MessageBoxW(hwnd, T->longpath, T->title, MB_ICONWARNING); return; }
@@ -718,8 +726,8 @@ static LRESULT CALLBACK wndproc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 	return DefWindowProcW(h, msg, wp, lp);
 }
 
-int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmdline, int show) {
-	(void)prev; (void)cmdline;
+int dream_team_setup(void) {
+	HINSTANCE hi = GetModuleHandleW(NULL);
 	hinst = hi;
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 	CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
@@ -733,12 +741,13 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE prev, PWSTR cmdline, int show) {
 	RECT r = { 0, 0, S(WIDE), S(HIGH) }; DWORD st = WS_CLIPCHILDREN | WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
 	AdjustWindowRectExForDpi(&r, st, FALSE, 0, GetDpiForSystem());
 	HWND w = CreateWindowExW(0, L"ZakuroGameSetup", T->title, st, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, hi, NULL);
+	if (!w) { CoUninitialize(); return 1; }
 	UINT wd = fit_dpi(GetDpiForWindow(w), MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST));
 	if (wd != dpi) { dpi = wd; r = (RECT){ 0, 0, S(WIDE), S(HIGH) }; AdjustWindowRectExForDpi(&r, st, FALSE, 0, GetDpiForSystem()); SetWindowPos(w, NULL, 0, 0, r.right - r.left, r.bottom - r.top, SWP_NOMOVE | SWP_NOZORDER); set_fonts(); layout(); }
 	RECT wa, wr;
 	if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0) && GetWindowRect(w, &wr))
 		SetWindowPos(w, NULL, wa.left + (wa.right - wa.left - wr.right + wr.left) / 2, wa.top + (wa.bottom - wa.top - wr.bottom + wr.top) / 2, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-	ShowWindow(w, show); UpdateWindow(w);
+	ShowWindow(w, SW_SHOWNORMAL); UpdateWindow(w);
 	MSG m;
 	while (GetMessageW(&m, NULL, 0, 0)) { if (!IsDialogMessageW(w, &m)) { TranslateMessage(&m); DispatchMessageW(&m); } }
 	CoUninitialize();
