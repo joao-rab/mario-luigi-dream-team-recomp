@@ -1,0 +1,14 @@
+*.exe
+*.dll
+*.so
+*.ini
+*.3ds
+*.cci
+*.cxi
+*.cia
+*.state
+kit/setup/game.bin
+kit/setup/setup.res
+dist/
+target/
+__pycache__/
