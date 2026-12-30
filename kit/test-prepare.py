@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="standalone fixtures ") as temporary:
 
     def prepare(*args, ok=True):
         result = subprocess.run([program, "--prepare", *args],
-                                cwd=root, env=env, capture_output=True, text=True, timeout=180)
+                                cwd=root, env=env, capture_output=True, text=True, timeout=900 if ok else 30)
         print(result.stdout, end="")
         print(result.stderr, end="")
         assert (result.returncode == 0) == ok, result
@@ -64,8 +64,19 @@ with tempfile.TemporaryDirectory(prefix="standalone fixtures ") as temporary:
     prepare(f"--game={wrong}", ok=False)
     prepare("--game", encrypted, ok=False)
     assert not (data / "prepared-version").exists()
-    prepare(f"--game={fixture_b}")
+    first = prepare(f"--game={fixture_b}")
     assert (data / f"recompiled/00040000000D9000.{suffix}").is_file()
+
+    # A clean machine downloads and unpacks Zig for each build. Verify that path once.
+    # The normal compiler run below covers the full rebuild and recovery matrix.
+    if "Downloading the C compiler" in first.stdout:
+        assert "Ready to play" in first.stdout
+        kept = data / "game/game.3ds"
+        assert kept.read_bytes() == fixture_b.read_bytes()
+        fixture_b.unlink()
+        assert "Already built" in prepare().stdout
+        print("Downloaded compiler and verified retained-copy reuse.")
+        sys.exit(0)
 
     prepare("--game", labelled)
     kept = data / "game/game.3ds"
