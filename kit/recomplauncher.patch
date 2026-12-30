@@ -1,0 +1,92 @@
+diff --git a/crates/zakuro-standalone/src/main.rs b/crates/zakuro-standalone/src/main.rs
+index 4335e78..8665967 100644
+--- a/crates/zakuro-standalone/src/main.rs
++++ b/crates/zakuro-standalone/src/main.rs
+@@ -15,8 +15,10 @@ struct Config {
+ }
+ 
+ static CONFIG: std::sync::LazyLock<Config> = std::sync::LazyLock::new(|| {
+-    toml::from_str(include_str!("../../../templates/standalone/game.toml"))
+-        .expect("invalid standalone game.toml")
++    let mut config: Config = toml::from_str(include_str!("../../../templates/standalone/game.toml"))
++        .expect("invalid standalone game.toml");
++    if let Some(version) = option_env!("ZAKURO_KIT_VERSION") { config.version = version.to_owned(); }
++    config
+ });
+ 
+ fn accepts(id: &str) -> bool {
+@@ -61,7 +63,12 @@ fn run() -> Result<(), String> {
+         prepare::compiler_child(cli.skip(1), mode);
+     }
+ 
+-    let mut dir = bin.to_owned();
++    let managed = std::env::var("RECOMPLAUNCHER").as_deref() == Ok("1");
++    let root = std::env::var_os("RECOMPLAUNCHER_DATA").filter(|p| !p.is_empty());
++    if managed && root.is_none() {
++        return Err("RecompLauncher did not provide a data folder.".into());
++    }
++    let mut dir = root.map(PathBuf::from).unwrap_or_else(|| bin.to_owned());
+     let mut preparing = false;
+     let mut copy = None;
+     let mut extra = Vec::new();
+@@ -88,9 +95,16 @@ fn run() -> Result<(), String> {
+         return prepare::run(bin, &dir, copy.as_deref());
+     }
+ 
++    let setup_needed = |error: &str| {
++        if managed {
++            eprintln!("{error}");
++            std::process::exit(2);
++        }
++        message(error);
++    };
+     let Some(rom) = copy.or_else(|| saved_game(&dir)) else {
+         let error = format!("No game in {}. Run the setup or use --prepare --game=PATH.", dir.join("game").display());
+-        message(&error);
++        setup_needed(&error);
+         return Ok(());
+     };
+     let title = title_of(&rom).filter(|id| accepts(id)).ok_or("Choose a readable, decrypted copy with a supported title ID.")?;
+@@ -99,10 +113,13 @@ fn run() -> Result<(), String> {
+     let stamp = dir.join("prepared-version");
+     if stamp.exists() && std::fs::read_to_string(stamp).as_deref().ok() != Some(expected) {
+         let error = "Game version or mods changed. Run --prepare again before playing.";
+-        message(error);
++        setup_needed(error);
+         return Err(error.into());
+     }
+     let lib = dir.join("recompiled").join(format!("{title}.{}", std::env::consts::DLL_EXTENSION));
++    if managed && (!lib.is_file() || !dir.join("prepared-version").is_file()) {
++        setup_needed("Run preparation to install the native game library.");
++    }
+     for sub in ["game", "recompiled", "saves", "textures", "cheats", "states", "logs", "data"] {
+         std::fs::create_dir_all(dir.join(sub)).map_err(|error| format!("Could not create {sub}: {error}"))?;
+     }
+diff --git a/crates/zakuro-standalone/src/prepare.rs b/crates/zakuro-standalone/src/prepare.rs
+index 3cc2d3f..71bd94a 100644
+--- a/crates/zakuro-standalone/src/prepare.rs
++++ b/crates/zakuro-standalone/src/prepare.rs
+@@ -40,7 +40,7 @@ pub fn run(bin: &Path, data: &Path, input: Option<&Path>) -> Result<(), String>
+         }
+         Ok(id)
+     };
+-    let id = check(source)?;
++    let id = check(source).map_err(|err| format!("wrong-input game {err}"))?;
+     // (the library and the hints are named after the copy's own title id)
+     let lib = data.join("recompiled").join(format!("{id}.{}", std::env::consts::DLL_EXTENSION));
+ 
+diff --git a/crates/zakuro/src/lib.rs b/crates/zakuro/src/lib.rs
+index 8346acd..d9a833e 100644
+--- a/crates/zakuro/src/lib.rs
++++ b/crates/zakuro/src/lib.rs
+@@ -1581,6 +1581,10 @@ impl App {
+     /// puts games in line to recompile after the ones already there, each getting its turn once the one b4 it is done
+     /// download says the player agreed to download a compiler if there's none
+     fn recompile(&mut self, games: Vec<Wanted>, download: bool) {
++        if std::env::var("RECOMPLAUNCHER").as_deref() == Ok("1") {
++            log::info!("Use RecompLauncher to rebuild the game.");
++            return;
++        }
+         self.download_compiler = download;
+         if self.toolchain(&games).is_none() {
+             return;
