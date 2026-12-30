@@ -7194,10 +7194,85 @@ index 585879c..3cc2d3f 100644
      remove_work(&work).map_err(fs_error)?;
      println!("progress 1 Ready to play");
 diff --git a/crates/zakuro/src/i18n.rs b/crates/zakuro/src/i18n.rs
-index fd43d90..f6641f6 100644
+index fd43d90..071cc29 100644
 --- a/crates/zakuro/src/i18n.rs
 +++ b/crates/zakuro/src/i18n.rs
-@@ -171,6 +171,12 @@ static TABLE: &[[&str; 7]] = &[
+@@ -116,7 +116,43 @@ static TABLE: &[[&str; 7]] = &[
+     ["Texture dump on / off", "Dump de texturas sim / não", "Volcado de texturas sí / no", "Extraction des textures oui / non", "Textur-Dump an / aus", "Dump delle texture sì / no", "テクスチャダンプ オン / オフ"],
+     ["Texture dump on", "Dump de texturas ligado", "Volcado de texturas activado", "Extraction des textures activée", "Textur-Dump an", "Dump delle texture attivato", "テクスチャダンプ オン"],
+     ["Texture dump off", "Dump de texturas desligado", "Volcado de texturas desactivado", "Extraction des textures désactivée", "Textur-Dump aus", "Dump delle texture disattivato", "テクスチャダンプ オフ"],
+-    ["Blow into the mic, held", "Soprar no microfone (segurar)", "Soplar al micrófono (mantener)", "Souffler dans le micro (maintenir)", "Ins Mikrofon pusten (halten)", "Soffia nel microfono (tieni premuto)", "マイクに息を吹く（長押し）"],
++    ["Toggle mute", "Silenciar ou reativar o áudio", "Silenciar o activar el audio", "Couper ou rétablir le son", "Ton ein/aus", "Disattiva o riattiva audio", "消音切り替え"],
++    ["Audio muted", "Áudio silenciado", "Audio silenciado", "Son coupé", "Ton aus", "Audio disattivato", "消音しました"],
++    ["Audio unmuted", "Áudio reativado", "Audio activado", "Son rétabli", "Ton ein", "Audio riattivato", "消音を解除しました"],
++    ["Back", "Voltar", "Volver", "Retour", "Zurück", "Indietro", "戻る"],
++    ["{game} runs natively on this PC: the game's code was recompiled from your own copy into a program for this computer, and Zakuro plays the part of the rest of the 3DS around it.",
++     "{game} roda nativamente neste PC: o código do jogo foi recompilado a partir da sua própria cópia em um programa para este computador, e o Zakuro faz o papel do resto do 3DS em volta dele.",
++     "{game} se ejecuta de forma nativa en este PC: el código del juego se recompiló a partir de tu propia copia en un programa para este ordenador, y Zakuro hace el papel del resto de la 3DS a su alrededor.",
++     "{game} tourne nativement sur ce PC : le code du jeu a été recompilé à partir de votre propre copie en un programme pour cet ordinateur, et Zakuro joue le rôle du reste de la 3DS autour de lui.",
++     "{game} läuft nativ auf diesem PC: Der Code des Spiels wurde aus deiner eigenen Kopie in ein Programm für diesen Computer rekompiliert, und Zakuro übernimmt den Rest des 3DS drumherum.",
++     "{game} gira in modo nativo su questo PC: il codice del gioco è stato ricompilato dalla tua copia in un programma per questo computer, e Zakuro fa la parte del resto del 3DS intorno a esso.",
++     "{game} はこのPCでネイティブに動作します。ゲームのコードはあなた自身のコピーからこのコンピューター用のプログラムに再コンパイルされ、残りの3DSの役割はZakuroが担います。"],
++    ["Use this menu for settings, cheats and save states. Saves, settings and logs are in the game data folder.", "Use este menu para acessar as configurações, os cheats e os estados salvos. Os saves, as configurações e os registros ficam na pasta de dados do jogo.", "Este menú incluye ajustes, trucos y estados guardados. Las partidas, ajustes y registros están en la carpeta de datos del juego.", "Ce menu regroupe les paramètres, les codes et les états sauvegardés. Les données du jeu contiennent les sauvegardes, les paramètres et les journaux.", "Hier findest du Einstellungen, Cheats und Speicherstände. Spielstände, Einstellungen und Protokolle liegen im Datenordner des Spiels.", "Qui trovi impostazioni, trucchi e stati salvati. La cartella dati contiene salvataggi, impostazioni e registri.", "このメニューでは設定、チート、ステートセーブが利用できます。セーブデータ、設定、ログはゲームのデータフォルダーにあります。"],
++    ["Report a bug", "Reportar um bug", "Informar de un error", "Signaler un bug", "Fehler melden", "Segnala un bug", "不具合を報告"],
++    ["Found something wrong? Open an issue on the project's page saying what happened and how to make it happen again. Copy info for a report first and paste it in: it has the game's details and the end of the log.",
++     "Encontrou algo errado? Abra uma issue na página do projeto dizendo o que aconteceu e como fazer acontecer de novo. Antes, use Copiar informações para um relatório e cole na issue: isso traz os dados do jogo e o fim do registro.",
++     "¿Has encontrado algo que falla? Abre una issue en la página del proyecto contando qué pasó y cómo repetirlo. Antes, usa Copiar información para un informe y pégala: incluye los datos del juego y el final del registro.",
++     "Quelque chose ne va pas ? Ouvrez une issue sur la page du projet en disant ce qui s’est passé et comment le reproduire. Copiez d’abord les infos pour un rapport et collez-les : elles contiennent les détails du jeu et la fin du journal.",
++     "Etwas stimmt nicht? Eröffne ein Issue auf der Projektseite und schreib, was passiert ist und wie man es wiederholt. Kopiere vorher die Infos für einen Bericht und füge sie ein: Sie enthalten die Spieldaten und das Ende des Protokolls.",
++     "Qualcosa non va? Apri una issue sulla pagina del progetto dicendo cosa è successo e come ripeterlo. Prima copia le informazioni per una segnalazione e incollale: contengono i dati del gioco e la fine del registro.",
++     "問題を見つけたら、プロジェクトのページでissueを作成し、何が起きたか、どうすれば再現できるかを書いてください。先に「報告用の情報をコピー」を使って貼り付けてください。ゲームの情報とログの末尾が含まれます。"],
++    ["Open the project's page", "Abrir a página do projeto", "Abrir la página del proyecto", "Ouvrir la page du projet", "Projektseite öffnen", "Apri la pagina del progetto", "プロジェクトのページを開く"],
++    ["Open the logs folder", "Abrir a pasta de registros", "Abrir la carpeta de registros", "Ouvrir le dossier des journaux", "Protokollordner öffnen", "Apri la cartella dei registri", "ログフォルダーを開く"],
++    ["Credits", "Créditos", "Créditos", "Crédits", "Mitwirkende", "Riconoscimenti", "クレジット"],
++    ["Zakuro runs the game and 3dsrecomp recompiled it. The kit is free software under the GPL-3.0; Zakuro and 3dsrecomp are MIT-licensed.",
++     "O Zakuro roda o jogo e o 3dsrecomp o recompilou. O kit é software livre sob a GPL-3.0; o Zakuro e o 3dsrecomp usam a licença MIT.",
++     "Zakuro ejecuta el juego y 3dsrecomp lo recompiló. El kit es software libre bajo la GPL-3.0; Zakuro y 3dsrecomp usan la licencia MIT.",
++     "Zakuro fait tourner le jeu et 3dsrecomp l’a recompilé. Le kit est un logiciel libre sous GPL-3.0 ; Zakuro et 3dsrecomp sont sous licence MIT.",
++     "Zakuro führt das Spiel aus und 3dsrecomp hat es rekompiliert. Das Kit ist freie Software unter der GPL-3.0; Zakuro und 3dsrecomp stehen unter der MIT-Lizenz.",
++     "Zakuro esegue il gioco e 3dsrecomp lo ha ricompilato. Il kit è software libero sotto GPL-3.0; Zakuro e 3dsrecomp sono sotto licenza MIT.",
++     "ゲームを動かすのはZakuro、再コンパイルしたのは3dsrecompです。このキットはGPL-3.0のフリーソフトウェアで、Zakuroと3dsrecompはMITライセンスです。"],
++    ["The frame rate code was made for this kit.",
++     "O código de taxa de quadros foi feito para este kit.",
++     "El código de fotogramas por segundo se hizo para este kit.",
++     "Le code de fréquence d’images a été écrit pour ce kit.",
++     "Der Bildraten-Code wurde für dieses Kit geschrieben.",
++     "Il codice della frequenza dei fotogrammi è stato scritto per questo kit.",
++     "フレームレートのコードはこのキットのために作られました。"],
+     // the settings
+     ["Done", "Concluído", "Hecho", "Terminé", "Fertig", "Fatto", "完了"],
+     ["Display", "Tela", "Pantalla", "Affichage", "Anzeige", "Schermo", "表示"],
+@@ -134,13 +170,7 @@ static TABLE: &[[&str; 7]] = &[
+      "Das Fenster, wie die beiden Bildschirme der Konsole darin angeordnet sind, und die Sprache der Menüs.",
+      "La finestra, come vi sono disposti i due schermi della console e la lingua dei menu.",
+      "ウィンドウ、本体の2つの画面の配置、メニューの言語。"],
+-    ["How the 3D is drawn: on the GPU, at what resolution, and the console's 3D effect.",
+-     "Como o 3D é desenhado: na GPU, em que resolução, e o efeito 3D do console.",
+-     "Cómo se dibuja el 3D: en la GPU, a qué resolución, y el efecto 3D de la consola.",
+-     "Comment la 3D est dessinée : sur le GPU, à quelle résolution, et l’effet 3D de la console.",
+-     "Wie das 3D gezeichnet wird: auf der GPU, in welcher Auflösung, und der 3D-Effekt der Konsole.",
+-     "Come viene disegnato il 3D: sulla GPU, a quale risoluzione, e l’effetto 3D della console.",
+-     "3Dの描画方法：GPUで描くか、解像度、本体の3D効果。"],
++    ["Graphics API, GPU rendering and internal resolution.", "API gráfica, renderização na GPU e resolução interna.", "API gráfica, renderizado por GPU y resolución interna.", "API graphique, rendu GPU et résolution interne.", "Grafik-API, GPU-Rendering und interne Auflösung.", "API grafica, rendering GPU e risoluzione interna.", "グラフィックスAPI、GPU描画と内部解像度。"],
+     ["Custom textures replace the game's own with a texture pack, and the dump saves the game's textures to start one.",
+      "Texturas personalizadas trocam as do jogo por um pacote de texturas, e o dump salva as texturas do jogo para começar um.",
+      "Las texturas personalizadas sustituyen las del juego por un paquete de texturas, y el volcado guarda las del juego para empezar uno.",
+@@ -148,13 +178,7 @@ static TABLE: &[[&str; 7]] = &[
+      "Eigene Texturen ersetzen die des Spiels durch ein Texturpaket, und der Dump speichert die Texturen des Spiels, um eines anzufangen.",
+      "Le texture personalizzate sostituiscono quelle del gioco con un pacchetto di texture, e il dump salva quelle del gioco per iniziarne uno.",
+      "カスタムテクスチャはゲームのテクスチャをテクスチャパックに置き換え、ダンプはパック作成用にゲームのテクスチャを保存します。"],
+-    ["The console the game runs on: its language, its cameras and microphone, and what runs the game's code.",
+-     "O console em que o jogo roda: o idioma, as câmeras e o microfone, e o que executa o código do jogo.",
+-     "La consola en la que se ejecuta el juego: su idioma, sus cámaras y micrófono, y qué ejecuta el código del juego.",
+-     "La console sur laquelle tourne le jeu : sa langue, ses caméras et son micro, et ce qui exécute le code du jeu.",
+-     "Die Konsole, auf der das Spiel läuft: ihre Sprache, Kameras und Mikrofon, und was den Code des Spiels ausführt.",
+-     "La console su cui gira il gioco: la lingua, le fotocamere e il microfono, e cosa esegue il codice del gioco.",
+-     "ゲームが動く本体：言語、カメラとマイク、ゲームのコードを実行する方式。"],
++    ["CPU clock, console language, game code and fast forward.", "Clock da CPU, idioma do console, código do jogo e avanço rápido.", "Reloj de CPU, idioma de la consola, código del juego y avance rápido.", "Fréquence du processeur, langue de la console, code du jeu et avance rapide.", "CPU-Takt, Konsolensprache, Spielcode und Schnellvorlauf.", "Clock CPU, lingua della console, codice del gioco e avanzamento rapido.", "CPUクロック、本体言語、ゲームコードと早送り。"],
+     ["The game's sound.", "O som do jogo.", "El sonido del juego.", "Le son du jeu.", "Der Ton des Spiels.", "L’audio del gioco.", "ゲームのサウンド。"],
+     ["The keyboard's keys and the controller's buttons for each of the console's.",
+      "As teclas do teclado e os botões do controle para cada botão do console.",
+@@ -171,6 +195,12 @@ static TABLE: &[[&str; 7]] = &[
       "Le scorciatoie di Zakuro, sulla tastiera e sul controller. Una scorciatoia del controller può essere un pulsante o due tenuti insieme, come L2 + R2 o L3 + R3. Esc apre sempre il menu.",
       "Zakuro独自のショートカット（キーボードとコントローラー）。コントローラーのショートカットは1つのボタン、またはL2 + R2やL3 + R3のように同時に押す2つのボタンにできます。Escでいつでもメニューが開きます。"],
      // Display
@@ -7211,7 +7286,7 @@ index fd43d90..f6641f6 100644
      ["Sets this game's target FPS. Turn off any separate frame-rate cheats before changing it.", "Define o FPS alvo deste jogo. Desative cheats de FPS separados antes de mudar a taxa.", "Fija los FPS objetivo de este juego. Desactiva los trucos de FPS antes de cambiar la tasa.", "Définit les FPS cibles du jeu. Désactivez les codes de fréquence d’images avant de modifier ce réglage.", "Legt die Zielbildrate fest. Deaktiviere separate Bildraten-Cheats vor dem Ändern.", "Imposta gli FPS del gioco. Disattiva i trucchi per gli FPS prima di modificare l’impostazione.", "ゲームの目標FPSを設定します。変更前に別のFPSチートを無効にしてください。"],
      ["Window", "Janela", "Ventana", "Fenêtre", "Fenster", "Finestra", "ウィンドウ"],
 diff --git a/crates/zakuro/src/lib.rs b/crates/zakuro/src/lib.rs
-index 351f121..8346acd 100644
+index 351f121..cc8e964 100644
 --- a/crates/zakuro/src/lib.rs
 +++ b/crates/zakuro/src/lib.rs
 @@ -18,6 +18,7 @@ mod padnav;
@@ -7222,7 +7297,56 @@ index 351f121..8346acd 100644
  mod report;
  mod settings;
  pub mod zig;
-@@ -902,7 +903,11 @@ impl App {
+@@ -153,7 +154,6 @@ pub fn run_args(linked: Option<Linked>, overlay: Option<Box<dyn GameOverlay>>, a
+         stop: false,
+         camera: None,
+         microphone: None,
+-        blowing: std::sync::Arc::default(),
+         room_server: None,
+         room: None,
+         dlp_guest: None,
+@@ -226,6 +226,23 @@ fn show_folder(folder: &Path) {
+     }
+ }
+ 
++/// local: opens a web page in the system's browser
++fn open_url(url: &str) {
++    let mut command = if cfg!(windows) {
++        let mut command = std::process::Command::new("rundll32");
++        command.arg("url.dll,FileProtocolHandler");
++        command
++    } else if cfg!(target_os = "macos") {
++        std::process::Command::new("open")
++    } else {
++        std::process::Command::new("xdg-open")
++    };
++    match command.arg(url).spawn() {
++        Ok(mut child) => drop(std::thread::spawn(move || child.wait())),
++        Err(error) => log::warn!("opening {url}: {error}"),
++    }
++}
++
+ /// the system's place for a program's data
+ fn default_data_dir() -> Option<PathBuf> {
+     let var = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from);
+@@ -475,8 +492,6 @@ struct App {
+     camera: Option<(CameraSource, Option<PathBuf>)>,
+     /// what the running game's mic was given to hear, same way
+     microphone: Option<MicrophoneSource>,
+-    /// set while the blowing key is held, the mic hears it
+-    blowing: std::sync::Arc<std::sync::atomic::AtomicBool>,
+     /// the room this program holds open, and the one it's in
+     room_server: Option<zakuro_core::room::Server>,
+     room: Option<zakuro_core::room::Connection>,
+@@ -733,7 +748,6 @@ impl ApplicationHandler for App {
+             WindowEvent::Focused(false) => {
+                 self.focused = false;
+                 self.fast_forward.tab = false;
+-                self.blow(false);
+                 self.keyboard.release();
+             }
+             WindowEvent::Resized(size) => {
+@@ -902,7 +916,11 @@ impl App {
          let mut system = loader::load(path, config).map_err(|error| format!("could not open {}, {error}", path.display()))?;
          if let Some((title, profile)) = system.title.as_ref().zip(system.game_profile()) {
              let fps = self.settings.frame_rate_for(title.program_id(), profile);
@@ -7234,7 +7358,99 @@ index 351f121..8346acd 100644
          }
          let outdated = system.recompiled.as_ref().is_some_and(|code| code.outdated());
          // the settings ask for the 3D on the GPU but Vulkan didn't start, only the log said so while the game ran slow
-@@ -1357,7 +1362,12 @@ impl App {
+@@ -956,6 +974,7 @@ impl App {
+         self.link_room();
+         // nothing left open holds the game back
+         self.menus.menu_open = false;
++        self.menus.help_open = false;
+         self.menus.settings_open = false;
+         self.menus.game_settings = None;
+         self.keyboard.release();
+@@ -977,6 +996,7 @@ impl App {
+             audio.clear();
+         }
+         self.menus.menu_open = false;
++        self.menus.help_open = false;
+         self.keyboard.release();
+         // what the game had of its own goes w/ it
+         self.active = self.settings.clone();
+@@ -1043,9 +1063,10 @@ impl App {
+             match code {
+                 KeyCode::Escape if self.game.is_some() => {
+                     // local: Esc closes the settings or the cheats first, back to the menu
+-                    if self.menus.settings_open || self.menus.cheats_open {
++                    if self.menus.settings_open || self.menus.cheats_open || self.menus.help_open {
+                         self.menus.settings_open = false;
+                         self.menus.cheats_open = false;
++                        self.menus.help_open = false;
+                         self.menus.rebinding = None;
+                         self.menus.rebinding_pad = None;
+                         self.menus.rebinding_shortcut = None;
+@@ -1070,10 +1091,6 @@ impl App {
+             && !self.menus.over_game()
+             && !self.menus.cheats_open;
+         let _ = consumed;
+-        // blowing into the mic while M is held
+-        if shortcut == Some(settings::ShortcutAction::Blow) && !event.repeat && !self.settings.keys.binds(code) && (to_game || !pressed) {
+-            self.blow(pressed);
+-        }
+         // letting go always gets thru, so no button stays held
+         if to_game || !pressed {
+             self.keyboard.key(event.physical_key, pressed);
+@@ -1153,7 +1170,7 @@ impl App {
+     }
+ 
+     /// local: the controller shortcuts: each acts once when its whole combination (one or two buttons) comes to be held,
+-    /// fast forward and blowing too, see step; a combination being taken for a shortcut gets the buttons instead
++    /// fast forward too, see step; a combination being taken for a shortcut gets the buttons instead
+     fn pad_shortcuts(&mut self) {
+         use settings::ShortcutAction;
+         let held = self.gamepads.held();
+@@ -1197,14 +1214,9 @@ impl App {
+         let suppressed: Vec<gilrs::Button> = now.iter().flat_map(|&action| shortcuts.get(action).pad.clone()).collect();
+         self.gamepads.suppress(suppressed);
+         let new: Vec<ShortcutAction> = now.iter().copied().filter(|action| !self.pad_shortcuts_held.contains(action)).collect();
+-        // blowing while the combination's held, letting go stops it (the key's own blowing is left alone)
+-        let blowing = now.contains(&ShortcutAction::Blow);
+-        if blowing != self.pad_shortcuts_held.contains(&ShortcutAction::Blow) {
+-            self.blow(blowing && self.game.is_some());
+-        }
+         self.pad_shortcuts_held = now;
+         for action in new {
+-            if !matches!(action, ShortcutAction::FastForward | ShortcutAction::Blow) {
++            if action != ShortcutAction::FastForward {
+                 self.run_shortcut(action);
+             }
+         }
+@@ -1215,9 +1227,10 @@ impl App {
+         use settings::ShortcutAction;
+         match action {
+             ShortcutAction::Menu if self.game.is_some() => {
+-                if self.menus.settings_open || self.menus.cheats_open {
++                if self.menus.settings_open || self.menus.cheats_open || self.menus.help_open {
+                     self.menus.settings_open = false;
+                     self.menus.cheats_open = false;
++                    self.menus.help_open = false;
+                     self.menus.rebinding = None;
+                     self.menus.rebinding_pad = None;
+                     self.menus.rebinding_shortcut = None;
+@@ -1267,6 +1280,15 @@ impl App {
+                 let text = if self.settings.dump_textures { "Texture dump on" } else { "Texture dump off" };
+                 self.menus.toast = Some((i18n::tr(text).to_owned(), Instant::now()));
+             }
++            ShortcutAction::ToggleMute if self.game.is_some() => {
++                self.settings.mute = !self.settings.mute;
++                self.active.mute = self.settings.mute;
++                self.apply_volume();
++                self.settings.save();
++                let text = if self.settings.mute { "Audio muted" } else { "Audio unmuted" };
++                self.menus.toast = Some((i18n::tr(text).to_owned(), Instant::now()));
++                return true;
++            }
+             ShortcutAction::Fullscreen => self.toggle_fullscreen(),
+             _ => {}
+         }
+@@ -1357,7 +1379,12 @@ impl App {
              if let Some((title, profile)) = game.system.title.as_ref().zip(game.system.game_profile()) {
                  let fps = self.settings.frame_rate_for(title.program_id(), profile);
                  let old_cycles = game.system.cycles_per_frame();
@@ -7247,7 +7463,98 @@ index 351f121..8346acd 100644
                  if old_cycles != game.system.cycles_per_frame() {
                      self.next_frame = Instant::now();
                      self.next_shown = self.next_frame;
-@@ -2282,7 +2292,7 @@ impl App {
+@@ -1480,7 +1507,7 @@ impl App {
+             return;
+         }
+         let device = wanted == MicrophoneSource::Computer;
+-        let mut microphone = microphone::HostMicrophone::new(device, self.blowing.clone());
++        let mut microphone = microphone::HostMicrophone::new(device, std::sync::Arc::default());
+         // a game already listening goes on listening to the new one
+         if game.system.services.mic.is_sampling() {
+             zakuro_core::microphone::Microphone::sampling(&mut microphone, true);
+@@ -1489,13 +1516,6 @@ impl App {
+         self.microphone = Some(wanted);
+     }
+ 
+-    /// starts or stops blowing into the mic
+-    fn blow(&mut self, on: bool) {
+-        if self.blowing.swap(on, std::sync::atomic::Ordering::Relaxed) != on {
+-            log::debug!("{} into the microphone", if on { "blowing" } else { "no longer blowing" });
+-        }
+-    }
+-
+     /// puts the screens' arrangement and the window scale to use, sizing the window to them
+     fn apply_layout(&mut self) {
+         if let Some(backend) = &mut self.backend {
+@@ -1692,27 +1712,6 @@ impl App {
+                 }
+                 self.dlp_own = None;
+             }
+-            Action::ChooseCameraPicture => {
+-                let picked = rfd::FileDialog::new()
+-                    .set_title("A picture for the cameras")
+-                    .add_filter("Pictures", &["png", "jpg", "jpeg", "webp", "bmp"])
+-                    .pick_file();
+-                if let Some(file) = picked {
+-                    self.settings.camera = CameraSource::Picture;
+-                    self.settings.camera_picture = Some(file);
+-                    self.apply_settings();
+-                }
+-            }
+-            Action::ChooseBackground => {
+-                let picked = rfd::FileDialog::new()
+-                    .set_title("A picture for the library")
+-                    .add_filter("Pictures", &["png", "jpg", "jpeg", "webp", "bmp"])
+-                    .pick_file();
+-                if let Some(file) = picked {
+-                    self.settings.background = Some(file);
+-                    self.settings.save();
+-                }
+-            }
+             Action::Rescan => {
+                 if let Some(folder) = self.settings.games.clone() {
+                     self.library.scan(&folder);
+@@ -1720,6 +1719,7 @@ impl App {
+             }
+             Action::Resume => {
+                 self.menus.menu_open = false;
++                self.menus.help_open = false;
+                 self.keyboard.release();
+             }
+             Action::Reset => {
+@@ -1737,6 +1737,12 @@ impl App {
+                     self.menus.message = Some(i18n::tr("The details and the end of the log are copied. Paste them in your report and say what happens.").to_owned());
+                 }
+             }
++            Action::OpenUrl(url) => open_url(&url),
++            Action::LogsFolder => {
++                if let Some(dir) = &self.data_dir {
++                    show_folder(&dir.join("logs"));
++                }
++            }
+             Action::Cheat(index, on) => {
+                 let Some(game) = &mut self.game else { return };
+                 let program_id = game.system.title.as_ref().map_or(0, |title| title.program_id());
+@@ -1998,9 +2004,7 @@ impl App {
+             // with --focus-pad, a window in front of the game keeps the controller
+             None if self.options.focus_pad && !self.focused => self.keyboard.state(),
+             None => {
+-                let mapping = game.system.title.as_ref().map_or_else(settings::RightStickDpad::default, |title| {
+-                    self.settings.right_stick_for(title.program_id(), game.system.game_profile())
+-                });
++                let mapping = settings::RightStickDpad::default();
+                 self.nav.for_game(self.gamepads.apply_to_game(self.keyboard.state(), mapping))
+             },
+         };
+@@ -2208,6 +2212,7 @@ impl App {
+                 self.pacing_grid = None;
+                 self.menus.toast = Some((i18n::trf("Loaded slot {n}", &[("n", &slot.to_string())]), Instant::now()));
+                 self.menus.menu_open = false;
++                self.menus.help_open = false;
+                 // the overlay's line was about the memory b4, the next frame gives the one about the state
+                 self.overlay_corner = None;
+                 if let Some(audio) = &self.audio {
+@@ -2282,7 +2287,7 @@ impl App {
              }
          });
          let cheats = self.game.as_ref().filter(|_| self.menus.cheats_open).map(|game| {
@@ -7270,9 +7577,45 @@ index 8f659b3..cd9065c 100644
          for (i, name) in names.iter().enumerate() {
              let chosen = *index == i;
 diff --git a/crates/zakuro/src/menus.rs b/crates/zakuro/src/menus.rs
-index a3479cf..8429139 100644
+index a3479cf..d5f0924 100644
 --- a/crates/zakuro/src/menus.rs
 +++ b/crates/zakuro/src/menus.rs
+@@ -14,7 +14,7 @@ use crate::look;
+ use crate::recompile::{Job, Stage, Wanted};
+ use crate::gamepad::button_name;
+ use crate::settings::{
+-    game_key, CameraSource, Filter, GameSettings, Keys, Language, MicrophoneSource, Orientation, PadButtons, Renderer, Screens, Settings, Stereo3d, TopShape,
++    game_key, Filter, GameSettings, Keys, Language, Orientation, PadButtons, Renderer, Screens, Settings, Stereo3d, TopShape,
+ };
+ 
+ /// what the user asked for
+@@ -32,9 +32,6 @@ pub enum Action {
+     /// leave only the game recompiling now, none of those waiting
+     CancelWaiting,
+     ChooseFolder,
+-    ChooseBackground,
+-    /// pick the picture the cameras see
+-    ChooseCameraPicture,
+     /// save the game's state to the chosen slot, or load it from there
+     SaveState,
+     LoadState,
+@@ -52,6 +49,8 @@ pub enum Action {
+     Fullscreen,
+     /// copy what a report on the game needs
+     CopyReport,
++    OpenUrl(String),
++    LogsFolder,
+     Quit,
+     /// the settings changed, to save and apply
+     Settings,
+@@ -85,6 +84,7 @@ pub struct Menus {
+     pub menu_open: bool,
+     /// the cheats window, and the cheat being written in it
+     pub cheats_open: bool,
++    pub help_open: bool,
+     cheat_name: String,
+     cheat_code: String,
+     pub settings_open: bool,
 @@ -127,7 +127,7 @@ pub struct Menus {
  }
  
@@ -7282,7 +7625,141 @@ index a3479cf..8429139 100644
  
  /// the room the player is in, as the multiplayer window shows it
  pub struct RoomView {
-@@ -826,7 +826,7 @@ impl Menus {
+@@ -229,7 +229,7 @@ fn cover(area: Vec2, picture: [usize; 2]) -> egui::Rect {
+ impl Menus {
+     /// is something open that stops the game while it is
+     pub fn over_game(&self) -> bool {
+-        self.menu_open || self.settings_open || self.game_settings.is_some()
++        self.menu_open || self.help_open || self.settings_open || self.game_settings.is_some()
+     }
+ 
+     /// local: is something up for a controller to drive
+@@ -242,9 +242,10 @@ impl Menus {
+         if self.message.take().is_some() || self.compiler_offer.take().is_some() {
+             return;
+         }
+-        if self.settings_open || self.cheats_open || self.multiplayer_open || self.game_settings.is_some() {
++        if self.settings_open || self.help_open || self.cheats_open || self.multiplayer_open || self.game_settings.is_some() {
+             self.settings_open = false;
+             self.cheats_open = false;
++            self.help_open = false;
+             self.multiplayer_open = false;
+             self.game_settings = None;
+             self.rebinding = None;
+@@ -274,9 +275,6 @@ impl Menus {
+                     if ui.button("Settings").clicked() {
+                         self.settings_open = true;
+                     }
+-                    if ui.button("Multiplayer").clicked() {
+-                        self.multiplayer_open = true;
+-                    }
+                     if ui.add_enabled(settings.games.is_some(), egui::Button::new("Refresh")).clicked() {
+                         actions.push(Action::Rescan);
+                     }
+@@ -440,7 +438,7 @@ impl Menus {
+         &mut self,
+         ui: &mut egui::Ui,
+         name: &str,
+-        program_id: Option<u64>,
++        _program_id: Option<u64>,
+         fps: Option<f32>,
+         recompiled: bool,
+         fast: Option<u64>,
+@@ -489,6 +487,12 @@ impl Menus {
+             return actions;
+         }
+         self.game_name = name.to_owned();
++        if self.help_open {
++            ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::new("dim")))
++                .rect_filled(ctx.content_rect(), 0.0, Color32::from_black_alpha(150));
++            self.help(&ctx, &mut actions);
++            return actions;
++        }
+         // the game dimmed behind the menu, and the menu itself out of the way while settings or cheats are open over it
+         if self.settings_open {
+             ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::new("dim")))
+@@ -557,14 +561,9 @@ impl Menus {
+                     if look::wide(ui, "Fullscreen", look::Kind::Plain) {
+                         actions.push(Action::Fullscreen);
+                     }
+-                    if let Some(id) = program_id.filter(|_| look::wide(ui, "Settings for this game", look::Kind::Plain)) {
+-                        menus.game_settings = Some((id, name.to_owned()));
+-                    }
+-                    if look::wide(ui, "Multiplayer", look::Kind::Plain) {
+-                        menus.multiplayer_open = true;
+-                    }
+-                    if look::wide(ui, "Show the camera a picture", look::Kind::Plain) {
+-                        actions.push(Action::ChooseCameraPicture);
++                    if look::wide(ui, "Help", look::Kind::Plain) {
++                        menus.cheats_open = false;
++                        menus.help_open = true;
+                     }
+                     if !zakuro_core::game_layout() && look::wide(ui, "Back to the library", look::Kind::Plain) {
+                         actions.push(Action::Library);
+@@ -618,6 +617,62 @@ impl Menus {
+         actions
+     }
+ 
++    fn help(&mut self, ctx: &egui::Context, actions: &mut Vec<Action>) {
++        let game = std::env::var("ZAKURO_WINDOW_TITLE").unwrap_or_else(|_| self.game_name.clone());
++        let url = "https://github.com/joao-rab/mario-luigi-dream-team-recomp";
++        let screen = ctx.content_rect();
++        let width = (screen.width() - 32.0).clamp(260.0, 560.0);
++        let room = (screen.height() - 200.0).max(80.0);
++        egui::Window::new("Help")
++            .id(egui::Id::new("help"))
++            .title_bar(false)
++            .collapsible(false)
++            .resizable(false)
++            .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
++            .fixed_size([width, 0.0])
++            .show(ctx, |ui| {
++                ui.horizontal(|ui| {
++                    ui.vertical(|ui| {
++                        ui.spacing_mut().item_spacing.y = 2.0;
++                        ui.label(RichText::new(tr("Help")).color(look::ACCENT).heading());
++                        let line = format!("{game}  ·  Zakuro Plus {}", env!("CARGO_PKG_VERSION"));
++                        ui.label(RichText::new(line).small().color(look::WEAK));
++                    });
++                });
++                ui.add_space(4.0);
++                egui::ScrollArea::vertical().max_height(room).min_scrolled_height(room.min(460.0)).show(ui, |ui| {
++                    ui.set_width(ui.available_width());
++                    ui.label(trf("{game} runs natively on this PC: the game's code was recompiled from your own copy into a program for this computer, and Zakuro plays the part of the rest of the 3DS around it.", &[("game", &game)]));
++                    ui.label(RichText::new(tr("Use this menu for settings, cheats and save states. Saves, settings and logs are in the game data folder.")).color(look::WEAK));
++                    look::section(ui, "Report a bug");
++                    ui.label(tr("Found something wrong? Open an issue on the project's page saying what happened and how to make it happen again. Copy info for a report first and paste it in: it has the game's details and the end of the log."));
++                    ui.horizontal_wrapped(|ui| {
++                        if ui.button(tr("Copy info for a report")).clicked() {
++                            actions.push(Action::CopyReport);
++                        }
++                        if ui.button(tr("Report a bug")).clicked() {
++                            actions.push(Action::OpenUrl(format!("{url}/issues")));
++                        }
++                        if ui.button(tr("Open the logs folder")).clicked() {
++                            actions.push(Action::LogsFolder);
++                        }
++                    });
++                    look::section(ui, "Credits");
++                    let fps = "The frame rate code was made for this kit.";
++                    ui.label(RichText::new(format!("{} {}", tr("Zakuro runs the game and 3dsrecomp recompiled it. The kit is free software under the GPL-3.0; Zakuro and 3dsrecomp are MIT-licensed."), tr(fps))).color(look::WEAK));
++                    ui.add_space(4.0);
++                    let link = ui.add(egui::Button::new(RichText::new(url).color(look::ACCENT).underline()).frame(false));
++                    if link.on_hover_text(tr("Open the project's page")).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
++                        actions.push(Action::OpenUrl(url.to_owned()));
++                    }
++                });
++                ui.add_space(8.0);
++                if look::wide(ui, "Back", look::Kind::Primary) {
++                    self.help_open = false;
++                }
++            });
++    }
++
+     /// the cheats window over a game, when open, its cheats by name, if each is on, and their notes
+     pub fn cheats(&mut self, ctx: &egui::Context, cheats: &[CheatView]) -> Vec<Action> {
+         let mut actions = Vec::new();
+@@ -826,7 +881,7 @@ impl Menus {
                      });
                  });
                  ui.add_space(4.0);
@@ -7291,15 +7768,19 @@ index a3479cf..8429139 100644
                  look::tabs(ui, &mut self.tab, &TABS);
                  ui.add_space(6.0);
                  let body = (height - 36.0 - 130.0).max(120.0);
-@@ -844,6 +844,7 @@ impl Menus {
-                                 3 => system_tab(ui, settings, &mut help, &mut actions),
+@@ -841,9 +896,10 @@ impl Menus {
+                                 0 => self.display_tab(ui, settings, &mut help),
+                                 1 => graphics_tab(ui, settings, &mut help),
+                                 2 => textures_tab(ui, settings, &mut help, &mut actions),
+-                                3 => system_tab(ui, settings, &mut help, &mut actions),
++                                3 => system_tab(ui, settings, &mut help),
                                  4 => sound_tab(ui, settings, &mut help),
                                  5 => self.controls_tab(ui, settings, &mut help),
 +                                7 => self.mods_tab(ui, settings, &mut help),
                                  _ => self.shortcuts_tab(ui, settings, &mut help),
                              }
                              crate::look::pad_reveal(ui);
-@@ -893,6 +894,33 @@ impl Menus {
+@@ -893,6 +949,33 @@ impl Menus {
          actions
      }
  
@@ -7333,15 +7814,118 @@ index a3479cf..8429139 100644
      /// window size and how the screens are laid out
      fn display_tab(&mut self, ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
          // local: the menus' language, the setups' ones; the change shows on the next frame
-@@ -1310,6 +1338,7 @@ fn tab_help(tab: usize) -> &'static str {
-         3 => "The console the game runs on: its language, its cameras and microphone, and what runs the game's code.",
+@@ -1038,20 +1121,6 @@ impl Menus {
+         look::row(ui, help, "Swap confirm and cancel", "", "Which button confirms in these menus. Off: A confirms and B cancels, as on a Nintendo controller. On: the other way round, for a PlayStation controller where X should confirm and O cancel. The game's buttons don't change.", |ui| {
+             look::switch(ui, &mut settings.pad_swap_confirm);
+         });
+-        if let Some((id, profile)) = self.active_game {
+-            let previous = settings.right_stick_for(id, profile);
+-            let mut mapping = previous;
+-            look::row(ui, help, "Right stick also presses the D-pad", "", "Maps the right stick to the D-pad for this game.", |ui| {
+-                look::switch(ui, &mut mapping.enabled);
+-            });
+-            if mapping.enabled {
+-                look::row(ui, help, "Invert horizontal D-pad mapping", "", "", |ui| { look::switch(ui, &mut mapping.invert_x); });
+-                look::row(ui, help, "Invert vertical D-pad mapping", "", "", |ui| { look::switch(ui, &mut mapping.invert_y); });
+-            }
+-            if mapping != previous {
+-                settings.per_game.entry(game_key(id)).or_default().right_stick_dpad = Some(mapping);
+-            }
+-        }
+         let raw = settings.pad.raw.clone();
+         egui::Grid::new("controller").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+             for (i, (name, button)) in settings.pad.all_mut().into_iter().enumerate() {
+@@ -1305,11 +1374,12 @@ impl Menus {
+ fn tab_help(tab: usize) -> &'static str {
+     match tab {
+         0 => "The window and how the console's two screens are laid out in it, and the menus' language.",
+-        1 => "How the 3D is drawn: on the GPU, at what resolution, and the console's 3D effect.",
++        1 => "Graphics API, GPU rendering and internal resolution.",
+         2 => "Custom textures replace the game's own with a texture pack, and the dump saves the game's textures to start one.",
+-        3 => "The console the game runs on: its language, its cameras and microphone, and what runs the game's code.",
++        3 => "CPU clock, console language, game code and fast forward.",
          4 => "The game's sound.",
          5 => "The keyboard's keys and the controller's buttons for each of the console's.",
 +        7 => "Walk with the D-pad and press L to open the map.",
          _ => "Zakuro's own shortcuts, on the keyboard and on a controller. A controller shortcut can be one button or two held together, like L2 + R2 or L3 + R3. Esc always opens the menu.",
      }
  }
-@@ -1789,6 +1818,11 @@ mod pad_tests {
+@@ -1327,20 +1397,6 @@ fn graphics_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
+     look::row(ui, help, "Internal resolution", "of the 3D", "How many times the console's resolution the 3D is drawn at. Past what the window shows, the extra pixels smooth the edges, at a cost to the GPU that grows fast.", |ui| {
+         ui.add_enabled_ui(gpu, |ui| look::pick(ui, &mut settings.resolution, &SCALES));
+     });
+-    look::section(ui, "3D");
+-    let options: Vec<(Stereo3d, &str)> = Stereo3d::ALL.iter().map(|&mode| (mode, mode.name())).collect();
+-    look::row(ui, help, "3D effect", "after the next game", "The top screen in 3D, for games that draw it: red and cyan for glasses of those colors, side by side for 3D TVs and headsets, alternate rows for passive 3D monitors.", |ui| look::pick(ui, &mut settings.stereo, &options));
+-    let stereo = settings.stereo != Stereo3d::Off;
+-    look::row(ui, help, "Depth", "the console's 3D slider", "How deep games draw the 3D.", |ui| {
+-        ui.add_enabled(stereo, egui::Slider::new(&mut settings.depth_3d, 0..=100).suffix("%"));
+-    });
+-    let interpolates = settings.hardware_rasterizer && settings.renderer == Renderer::Vulkan;
+-    look::row(ui, help, "Frame interpolation", "", "Generate intermediate frames on the Vulkan hardware renderer.", |ui| {
+-        ui.add_enabled_ui(interpolates, |ui| look::switch(ui, &mut settings.frame_interpolation));
+-    });
+-    look::row(ui, help, "Swap eyes", "the layout shortcuts still switch screens", "Each eye gets the other's picture, for viewing cross-eyed or glasses worn the other way round.", |ui| {
+-        ui.add_enabled_ui(stereo, |ui| look::switch(ui, &mut settings.swap_eyes));
+-    });
+ }
+ 
+ fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, actions: &mut Vec<Action>) {
+@@ -1367,7 +1423,7 @@ fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, a
+     });
+ }
+ 
+-fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, actions: &mut Vec<Action>) {
++fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
+     look::section(ui, "Console");
+     look::row(ui, help, "CPU clock", "an overclock", "Lets the console's CPU do more between two refreshes, like Citra's clock setting: games that slow down where there's a lot going on (battles, busy places, a higher frame rate) keep their speed. Only the recompiled code runs faster. Higher costs your PC more, and a game that times itself by how much its CPU gets done could act up; 100% is the console's.", |ui| {
+         look::segments(ui, &mut settings.cpu_clock, &[(100u32, "100%"), (150, "150%"), (200, "200%"), (300, "300%")]);
+@@ -1385,44 +1441,6 @@ fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, act
+     look::row(ui, help, "Fast forward limit", "a shortcut toggles it", "Maximum speed relative to normal play. 200% is twice as fast. Click to type a percentage or drag to adjust. The sound plays sped up by the same amount at its normal pitch. Tab or R3 toggle it by default (Settings > Shortcuts).", |ui| {
+         ui.add(egui::DragValue::new(&mut settings.fast_forward_percent).range(100..=u32::MAX).speed(1.0).suffix("%").update_while_editing(false));
+     });
+-    look::section(ui, "Cameras and microphone");
+-    let options: Vec<(CameraSource, &str)> = CameraSource::ALL.iter().map(|&source| (source, source.name())).collect();
+-    look::row(ui, help, "Cameras", "", "What the console's cameras see. The computer's camera turns on only while a game takes pictures.", |ui| look::pick(ui, &mut settings.camera, &options));
+-    if settings.camera == CameraSource::Picture {
+-        let picked = settings.camera_picture.as_ref().and_then(|path| path.file_name()).map(|name| name.to_string_lossy().into_owned()).unwrap_or_else(|| tr("none").to_owned());
+-        look::row(ui, help, "Picture", &picked, "The picture the cameras see, a QR code's say.", |ui| {
+-            if ui.button(tr("Choose…")).clicked() {
+-                actions.push(Action::ChooseCameraPicture);
+-            }
+-        });
+-    }
+-    let options: Vec<(MicrophoneSource, &str)> = MicrophoneSource::ALL.iter().map(|&source| (source, source.name())).collect();
+-    look::row(ui, help, "Microphone", "M blows into it", "What the console's microphone hears. Holding M blows into it either way, for games that ask you to.", |ui| look::pick(ui, &mut settings.microphone, &options));
+-    look::section(ui, "Library");
+-    let folder = settings.games.as_ref().map(|folder| folder.display().to_string()).unwrap_or_else(|| "none".to_owned());
+-    look::row(ui, help, "Games folder", &folder, "The folder the library lists games from.", |ui| {
+-        if ui.button("Choose…").clicked() {
+-            actions.push(Action::ChooseFolder);
+-        }
+-    });
+-    let name = settings.background.as_ref()
+-        .and_then(|path| path.file_name()).map(|name| name.to_string_lossy().into_owned())
+-        .unwrap_or_else(|| tr("none").to_owned());
+-    look::row(ui, help, "Library background", &name, "Image shown behind the game library.", |ui| {
+-        ui.horizontal(|ui| {
+-            if ui.button(tr("Choose…")).clicked() {
+-                actions.push(Action::ChooseBackground);
+-            }
+-            if settings.background.is_some() && ui.button(tr("Remove")).clicked() {
+-                settings.background = None;
+-            }
+-        });
+-    });
+-    look::row(ui, help, "Background opacity", "", "Opacity of the library background image.", |ui| {
+-        ui.add_enabled(settings.background.is_some(),
+-            egui::Slider::new(&mut settings.background_opacity, 0.0..=1.0)
+-                .custom_formatter(|value, _| format!("{:.0}%", value * 100.0)));
+-    });
+ }
+ 
+ fn sound_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
+@@ -1789,6 +1807,11 @@ mod pad_tests {
      fn the_focus_walks_every_tab_and_stays_in_view() {
          for tab in 0..SETTINGS_TABS {
              let mut run = Run::new(tab);
@@ -7392,9 +7976,81 @@ index 6d8b6b7..28b9179 100644
 +    build::build(rom, &options, events)
 +}
 diff --git a/crates/zakuro/src/settings.rs b/crates/zakuro/src/settings.rs
-index ce4abda..44b49bb 100644
+index ce4abda..fa3129b 100644
 --- a/crates/zakuro/src/settings.rs
 +++ b/crates/zakuro/src/settings.rs
+@@ -301,7 +301,7 @@ impl CameraSource {
+ pub enum MicrophoneSource {
+     /// the computer's mic, only open while a game listens
+     Computer,
+-    /// nothing except the blowing key
++    /// silence
+     /// the default, since some games listen all the time (Super Mario 3D Land from its start) and the computer's
+     /// mic would stay open w/ them
+     #[default]
+@@ -544,7 +544,7 @@ pub enum ShortcutAction {
+     OtherScreen,
+     TextureDump,
+     Fullscreen,
+-    Blow,
++    ToggleMute,
+ }
+ 
+ impl ShortcutAction {
+@@ -559,7 +559,7 @@ impl ShortcutAction {
+         ShortcutAction::OtherScreen,
+         ShortcutAction::TextureDump,
+         ShortcutAction::Fullscreen,
+-        ShortcutAction::Blow,
++        ShortcutAction::ToggleMute,
+     ];
+ 
+     pub fn name(self) -> &'static str {
+@@ -574,7 +574,7 @@ impl ShortcutAction {
+             ShortcutAction::OtherScreen => "Switch visible screen",
+             ShortcutAction::TextureDump => "Texture dump on / off",
+             ShortcutAction::Fullscreen => "Fullscreen",
+-            ShortcutAction::Blow => "Blow into the mic, held",
++            ShortcutAction::ToggleMute => "Toggle mute",
+         }
+     }
+ }
+@@ -593,7 +593,7 @@ pub struct Shortcuts {
+     pub other_screen: Shortcut,
+     pub texture_dump: Shortcut,
+     pub fullscreen: Shortcut,
+-    pub blow: Shortcut,
++    pub toggle_mute: Shortcut,
+ }
+ 
+ impl Default for Shortcuts {
+@@ -609,7 +609,7 @@ impl Default for Shortcuts {
+             other_screen: Shortcut::default(),
+             texture_dump: Shortcut::new(Some(KeyCode::F10), &[]),
+             fullscreen: Shortcut::new(Some(KeyCode::F11), &[]),
+-            blow: Shortcut::new(Some(KeyCode::KeyM), &[]),
++            toggle_mute: Shortcut::new(Some(KeyCode::KeyM), &[]),
+         }
+     }
+ }
+@@ -627,7 +627,7 @@ impl Shortcuts {
+             ShortcutAction::OtherScreen => &self.other_screen,
+             ShortcutAction::TextureDump => &self.texture_dump,
+             ShortcutAction::Fullscreen => &self.fullscreen,
+-            ShortcutAction::Blow => &self.blow,
++            ShortcutAction::ToggleMute => &self.toggle_mute,
+         }
+     }
+ 
+@@ -643,7 +643,7 @@ impl Shortcuts {
+             ShortcutAction::OtherScreen => &mut self.other_screen,
+             ShortcutAction::TextureDump => &mut self.texture_dump,
+             ShortcutAction::Fullscreen => &mut self.fullscreen,
+-            ShortcutAction::Blow => &mut self.blow,
++            ShortcutAction::ToggleMute => &mut self.toggle_mute,
+         }
+     }
+ 
 @@ -686,6 +686,8 @@ pub use zakuro_core::game_profile::RightStickDpad;
  #[serde(default)]
  pub struct GameSettings {
@@ -7404,7 +8060,7 @@ index ce4abda..44b49bb 100644
      pub right_stick_dpad: Option<RightStickDpad>,
      pub hardware_rasterizer: Option<bool>,
      pub resolution: Option<u32>,
-@@ -908,6 +910,14 @@ impl Settings {
+@@ -908,17 +910,19 @@ impl Settings {
          settings
      }
  
@@ -7419,6 +8075,28 @@ index ce4abda..44b49bb 100644
      pub fn frame_rate_for(&self, id: u64, profile: &zakuro_core::game_profile::Profile) -> u32 {
          let saved = self.per_game.get(&game_key(id)).and_then(|game| game.frame_rate);
          profile.select(saved).fps
+     }
+ 
+-    pub fn right_stick_for(&self, id: u64, profile: Option<&zakuro_core::game_profile::Profile>) -> RightStickDpad {
+-        let own = self.per_game.get(&game_key(id)).and_then(|game| game.right_stick_dpad);
+-        own.or_else(|| profile.map(|profile| profile.right_stick_dpad))
+-            .unwrap_or_default()
+-    }
+-
+     /// does a game have anything of its own
+     pub fn has_own(&self, program_id: u64) -> bool {
+         self.per_game.contains_key(&game_key(program_id))
+@@ -1073,6 +1077,10 @@ mod tests {
+     #[test]
+     fn shortcuts_move_and_default() {
+         let mut shortcuts = Shortcuts::default();
++        assert_eq!(shortcuts.for_key(KeyCode::KeyM), Some(ShortcutAction::ToggleMute));
++        shortcuts.set_key(ShortcutAction::ToggleMute, Some(KeyCode::F8));
++        assert_eq!(shortcuts.for_key(KeyCode::KeyM), None);
++        assert_eq!(shortcuts.for_key(KeyCode::F8), Some(ShortcutAction::ToggleMute));
+         shortcuts.set_key(ShortcutAction::Layout, Some(KeyCode::F2));
+         assert_eq!(shortcuts.save_state.key, None);
+         assert_eq!(shortcuts.for_key(KeyCode::F2), Some(ShortcutAction::Layout));
 diff --git a/templates/standalone/README.md b/templates/standalone/README.md
 index e47aba4..26fb4d1 100644
 --- a/templates/standalone/README.md

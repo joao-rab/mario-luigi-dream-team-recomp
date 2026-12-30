@@ -5,7 +5,7 @@
 
 > **AI disclosure** — This kit was developed with the help of artificial intelligence (AI).
 
-Build a native Windows or Linux version of *Mario & Luigi: Dream Team Bros.* from your own decrypted Nintendo 3DS game. [3dsrecomp](https://github.com/fearkov/3dsrecomp) translates the game's ARM instructions into C. Your PC compiles that code into a native library, and [Zakuro Plus](https://github.com/joao-rab/zakuro-plus) provides the runtime, graphics, sound and controls.
+Build a native Windows or Linux version of *Mario & Luigi: Dream Team Bros.* from your own decrypted Nintendo 3DS game. [3dsrecomp](https://github.com/fearkov/3dsrecomp) translates the game's ARM instructions into C. Your PC compiles that code into a native library, and [zakuro-plus](https://github.com/joao-rab/zakuro-plus) provides the runtime, graphics, sound and controls.
 
 This kit supports the **European release** (`00040000000D9000`) and the optional **EUR 1.1 update** (`v1024`). It contains no ROM, update, keys or save files.
 
@@ -118,7 +118,11 @@ Press **Esc** or **F1** to open the menu. Choose **Settings → Display → Lang
 | F9 | — | Cycle screen layouts |
 | F10 | — | Toggle texture dumping |
 | F11 | — | Toggle fullscreen |
-| Hold M | — | Blow into the microphone |
+| M | — | Toggle mute without changing the volume level |
+
+### Help and bug reports
+
+Open **Esc → Help** for game and runtime details, credits and a link to the [Dream Team project](https://github.com/joao-rab/mario-luigi-dream-team-recomp). **Copy info for a report** copies diagnostic details and the end of the log to the clipboard. Review the text for personal information before pasting it into an issue. **Report a bug** opens the issue tracker. **Open the logs folder** opens the local logs.
 
 ### Changing shortcuts
 
@@ -142,7 +146,7 @@ To start a new pack, press F10 to dump textures as they appear. Look for the res
 
 ## Cheats
 
-Use **Esc → Cheats** to manage Citra-format codes. Close the game before editing `cheats/00040000000D9000.txt`. Each entry starts with a name in square brackets followed by the code lines. Add `*citra_enabled` under the name to enable it on startup. Check that each code matches your game version.
+The release includes no player cheat files. Frame rate, D-pad movement and the field camera are built in. Use **Esc → Cheats** to manage Citra-format codes. Close the game before editing `cheats/00040000000D9000.txt`. Each entry starts with a name in square brackets followed by the code lines. Add `*citra_enabled` under the name to enable it on startup. Check that each code matches your game version.
 
 ## Saves and save states
 
@@ -200,6 +204,6 @@ The build produces `zakuro-standalone`. Packaging renames it to `MarioLuigiDream
 
 ## License
 
-See the [GNU GPL v3 license](LICENSE) for the kit and the notices for [Zakuro](files/Zakuro-LICENSE.txt) and [SDL](files/SDL3-LICENSE.txt).
+See the [GNU GPL v3 license](LICENSE) for the kit and the notices for [zakuro-plus](files/Zakuro-LICENSE.txt) and [SDL](files/SDL3-LICENSE.txt).
 
 *Mario & Luigi: Dream Team Bros.* belongs to Nintendo. Use your own copy and keep game files, saves and generated libraries private.
