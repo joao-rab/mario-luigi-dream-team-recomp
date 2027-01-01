@@ -7194,7 +7194,7 @@ index 585879c..3cc2d3f 100644
      remove_work(&work).map_err(fs_error)?;
      println!("progress 1 Ready to play");
 diff --git a/crates/zakuro/src/i18n.rs b/crates/zakuro/src/i18n.rs
-index fd43d90..071cc29 100644
+index 4592a07..755c978 100644
 --- a/crates/zakuro/src/i18n.rs
 +++ b/crates/zakuro/src/i18n.rs
 @@ -116,7 +116,43 @@ static TABLE: &[[&str; 7]] = &[
@@ -7286,7 +7286,7 @@ index fd43d90..071cc29 100644
      ["Sets this game's target FPS. Turn off any separate frame-rate cheats before changing it.", "Define o FPS alvo deste jogo. Desative cheats de FPS separados antes de mudar a taxa.", "Fija los FPS objetivo de este juego. Desactiva los trucos de FPS antes de cambiar la tasa.", "Définit les FPS cibles du jeu. Désactivez les codes de fréquence d’images avant de modifier ce réglage.", "Legt die Zielbildrate fest. Deaktiviere separate Bildraten-Cheats vor dem Ändern.", "Imposta gli FPS del gioco. Disattiva i trucchi per gli FPS prima di modificare l’impostazione.", "ゲームの目標FPSを設定します。変更前に別のFPSチートを無効にしてください。"],
      ["Window", "Janela", "Ventana", "Fenêtre", "Fenster", "Finestra", "ウィンドウ"],
 diff --git a/crates/zakuro/src/lib.rs b/crates/zakuro/src/lib.rs
-index 351f121..cc8e964 100644
+index 495bf6b..3075160 100644
 --- a/crates/zakuro/src/lib.rs
 +++ b/crates/zakuro/src/lib.rs
 @@ -18,6 +18,7 @@ mod padnav;
@@ -7297,7 +7297,7 @@ index 351f121..cc8e964 100644
  mod report;
  mod settings;
  pub mod zig;
-@@ -153,7 +154,6 @@ pub fn run_args(linked: Option<Linked>, overlay: Option<Box<dyn GameOverlay>>, a
+@@ -156,7 +157,6 @@ pub fn run_args(linked: Option<Linked>, overlay: Option<Box<dyn GameOverlay>>, a
          stop: false,
          camera: None,
          microphone: None,
@@ -7305,7 +7305,7 @@ index 351f121..cc8e964 100644
          room_server: None,
          room: None,
          dlp_guest: None,
-@@ -226,6 +226,23 @@ fn show_folder(folder: &Path) {
+@@ -229,6 +229,23 @@ fn show_folder(folder: &Path) {
      }
  }
  
@@ -7329,7 +7329,7 @@ index 351f121..cc8e964 100644
  /// the system's place for a program's data
  fn default_data_dir() -> Option<PathBuf> {
      let var = |name: &str| std::env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from);
-@@ -475,8 +492,6 @@ struct App {
+@@ -481,8 +498,6 @@ struct App {
      camera: Option<(CameraSource, Option<PathBuf>)>,
      /// what the running game's mic was given to hear, same way
      microphone: Option<MicrophoneSource>,
@@ -7338,7 +7338,7 @@ index 351f121..cc8e964 100644
      /// the room this program holds open, and the one it's in
      room_server: Option<zakuro_core::room::Server>,
      room: Option<zakuro_core::room::Connection>,
-@@ -733,7 +748,6 @@ impl ApplicationHandler for App {
+@@ -739,7 +754,6 @@ impl ApplicationHandler for App {
              WindowEvent::Focused(false) => {
                  self.focused = false;
                  self.fast_forward.tab = false;
@@ -7346,7 +7346,7 @@ index 351f121..cc8e964 100644
                  self.keyboard.release();
              }
              WindowEvent::Resized(size) => {
-@@ -902,7 +916,11 @@ impl App {
+@@ -908,7 +922,11 @@ impl App {
          let mut system = loader::load(path, config).map_err(|error| format!("could not open {}, {error}", path.display()))?;
          if let Some((title, profile)) = system.title.as_ref().zip(system.game_profile()) {
              let fps = self.settings.frame_rate_for(title.program_id(), profile);
@@ -7358,7 +7358,7 @@ index 351f121..cc8e964 100644
          }
          let outdated = system.recompiled.as_ref().is_some_and(|code| code.outdated());
          // the settings ask for the 3D on the GPU but Vulkan didn't start, only the log said so while the game ran slow
-@@ -956,6 +974,7 @@ impl App {
+@@ -962,6 +980,7 @@ impl App {
          self.link_room();
          // nothing left open holds the game back
          self.menus.menu_open = false;
@@ -7366,7 +7366,7 @@ index 351f121..cc8e964 100644
          self.menus.settings_open = false;
          self.menus.game_settings = None;
          self.keyboard.release();
-@@ -977,6 +996,7 @@ impl App {
+@@ -983,6 +1002,7 @@ impl App {
              audio.clear();
          }
          self.menus.menu_open = false;
@@ -7374,7 +7374,7 @@ index 351f121..cc8e964 100644
          self.keyboard.release();
          // what the game had of its own goes w/ it
          self.active = self.settings.clone();
-@@ -1043,9 +1063,10 @@ impl App {
+@@ -1049,9 +1069,10 @@ impl App {
              match code {
                  KeyCode::Escape if self.game.is_some() => {
                      // local: Esc closes the settings or the cheats first, back to the menu
@@ -7386,7 +7386,7 @@ index 351f121..cc8e964 100644
                          self.menus.rebinding = None;
                          self.menus.rebinding_pad = None;
                          self.menus.rebinding_shortcut = None;
-@@ -1070,10 +1091,6 @@ impl App {
+@@ -1076,10 +1097,6 @@ impl App {
              && !self.menus.over_game()
              && !self.menus.cheats_open;
          let _ = consumed;
@@ -7397,7 +7397,7 @@ index 351f121..cc8e964 100644
          // letting go always gets thru, so no button stays held
          if to_game || !pressed {
              self.keyboard.key(event.physical_key, pressed);
-@@ -1153,7 +1170,7 @@ impl App {
+@@ -1159,7 +1176,7 @@ impl App {
      }
  
      /// local: the controller shortcuts: each acts once when its whole combination (one or two buttons) comes to be held,
@@ -7406,7 +7406,7 @@ index 351f121..cc8e964 100644
      fn pad_shortcuts(&mut self) {
          use settings::ShortcutAction;
          let held = self.gamepads.held();
-@@ -1197,14 +1214,9 @@ impl App {
+@@ -1203,14 +1220,9 @@ impl App {
          let suppressed: Vec<gilrs::Button> = now.iter().flat_map(|&action| shortcuts.get(action).pad.clone()).collect();
          self.gamepads.suppress(suppressed);
          let new: Vec<ShortcutAction> = now.iter().copied().filter(|action| !self.pad_shortcuts_held.contains(action)).collect();
@@ -7422,7 +7422,7 @@ index 351f121..cc8e964 100644
                  self.run_shortcut(action);
              }
          }
-@@ -1215,9 +1227,10 @@ impl App {
+@@ -1221,9 +1233,10 @@ impl App {
          use settings::ShortcutAction;
          match action {
              ShortcutAction::Menu if self.game.is_some() => {
@@ -7434,7 +7434,7 @@ index 351f121..cc8e964 100644
                      self.menus.rebinding = None;
                      self.menus.rebinding_pad = None;
                      self.menus.rebinding_shortcut = None;
-@@ -1267,6 +1280,15 @@ impl App {
+@@ -1276,6 +1289,15 @@ impl App {
                  let text = if self.settings.dump_textures { "Texture dump on" } else { "Texture dump off" };
                  self.menus.toast = Some((i18n::tr(text).to_owned(), Instant::now()));
              }
@@ -7448,9 +7448,9 @@ index 351f121..cc8e964 100644
 +                return true;
 +            }
              ShortcutAction::Fullscreen => self.toggle_fullscreen(),
-             _ => {}
-         }
-@@ -1357,7 +1379,12 @@ impl App {
+             // from the top screen alone it brings the overlay up, over it it hides and shows
+             ShortcutAction::ToggleTouch if self.game.is_some() => match self.active.layout {
+@@ -1379,7 +1401,12 @@ impl App {
              if let Some((title, profile)) = game.system.title.as_ref().zip(game.system.game_profile()) {
                  let fps = self.settings.frame_rate_for(title.program_id(), profile);
                  let old_cycles = game.system.cycles_per_frame();
@@ -7463,7 +7463,7 @@ index 351f121..cc8e964 100644
                  if old_cycles != game.system.cycles_per_frame() {
                      self.next_frame = Instant::now();
                      self.next_shown = self.next_frame;
-@@ -1480,7 +1507,7 @@ impl App {
+@@ -1502,7 +1529,7 @@ impl App {
              return;
          }
          let device = wanted == MicrophoneSource::Computer;
@@ -7472,7 +7472,7 @@ index 351f121..cc8e964 100644
          // a game already listening goes on listening to the new one
          if game.system.services.mic.is_sampling() {
              zakuro_core::microphone::Microphone::sampling(&mut microphone, true);
-@@ -1489,13 +1516,6 @@ impl App {
+@@ -1511,13 +1538,6 @@ impl App {
          self.microphone = Some(wanted);
      }
  
@@ -7486,7 +7486,7 @@ index 351f121..cc8e964 100644
      /// puts the screens' arrangement and the window scale to use, sizing the window to them
      fn apply_layout(&mut self) {
          if let Some(backend) = &mut self.backend {
-@@ -1692,27 +1712,6 @@ impl App {
+@@ -1733,27 +1753,6 @@ impl App {
                  }
                  self.dlp_own = None;
              }
@@ -7514,7 +7514,7 @@ index 351f121..cc8e964 100644
              Action::Rescan => {
                  if let Some(folder) = self.settings.games.clone() {
                      self.library.scan(&folder);
-@@ -1720,6 +1719,7 @@ impl App {
+@@ -1761,6 +1760,7 @@ impl App {
              }
              Action::Resume => {
                  self.menus.menu_open = false;
@@ -7522,7 +7522,7 @@ index 351f121..cc8e964 100644
                  self.keyboard.release();
              }
              Action::Reset => {
-@@ -1737,6 +1737,12 @@ impl App {
+@@ -1778,6 +1778,12 @@ impl App {
                      self.menus.message = Some(i18n::tr("The details and the end of the log are copied. Paste them in your report and say what happens.").to_owned());
                  }
              }
@@ -7535,7 +7535,7 @@ index 351f121..cc8e964 100644
              Action::Cheat(index, on) => {
                  let Some(game) = &mut self.game else { return };
                  let program_id = game.system.title.as_ref().map_or(0, |title| title.program_id());
-@@ -1998,9 +2004,7 @@ impl App {
+@@ -2039,9 +2045,7 @@ impl App {
              // with --focus-pad, a window in front of the game keeps the controller
              None if self.options.focus_pad && !self.focused => self.keyboard.state(),
              None => {
@@ -7546,7 +7546,7 @@ index 351f121..cc8e964 100644
                  self.nav.for_game(self.gamepads.apply_to_game(self.keyboard.state(), mapping))
              },
          };
-@@ -2208,6 +2212,7 @@ impl App {
+@@ -2249,6 +2253,7 @@ impl App {
                  self.pacing_grid = None;
                  self.menus.toast = Some((i18n::trf("Loaded slot {n}", &[("n", &slot.to_string())]), Instant::now()));
                  self.menus.menu_open = false;
@@ -7554,7 +7554,7 @@ index 351f121..cc8e964 100644
                  // the overlay's line was about the memory b4, the next frame gives the one about the state
                  self.overlay_corner = None;
                  if let Some(audio) = &self.audio {
-@@ -2282,7 +2287,7 @@ impl App {
+@@ -2323,7 +2328,7 @@ impl App {
              }
          });
          let cheats = self.game.as_ref().filter(|_| self.menus.cheats_open).map(|game| {
@@ -7577,15 +7577,15 @@ index 8f659b3..cd9065c 100644
          for (i, name) in names.iter().enumerate() {
              let chosen = *index == i;
 diff --git a/crates/zakuro/src/menus.rs b/crates/zakuro/src/menus.rs
-index a3479cf..6c7a39d 100644
+index 72e424f..7d4ecc6 100644
 --- a/crates/zakuro/src/menus.rs
 +++ b/crates/zakuro/src/menus.rs
 @@ -14,7 +14,7 @@ use crate::look;
  use crate::recompile::{Job, Stage, Wanted};
  use crate::gamepad::button_name;
  use crate::settings::{
--    game_key, CameraSource, Filter, GameSettings, Keys, Language, MicrophoneSource, Orientation, PadButtons, Renderer, Screens, Settings, Stereo3d, TopShape,
-+    game_key, Filter, GameSettings, Keys, Language, Orientation, PadButtons, Renderer, Screens, Settings, Stereo3d, TopShape,
+-    game_key, CameraSource, Filter, GameSettings, Keys, Language, MicrophoneSource, Orientation, PadButtons, Renderer, Screens, Settings, Stereo3d, TopShape, TouchCorner,
++    game_key, Filter, GameSettings, Keys, Language, Orientation, PadButtons, Renderer, Screens, Settings, Stereo3d, TopShape, TouchCorner,
  };
  
  /// what the user asked for
@@ -7836,7 +7836,7 @@ index a3479cf..6c7a39d 100644
      /// window size and how the screens are laid out
      fn display_tab(&mut self, ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
          // local: the menus' language, the setups' ones; the change shows on the next frame
-@@ -1038,20 +1117,6 @@ impl Menus {
+@@ -1043,20 +1122,6 @@ impl Menus {
          look::row(ui, help, "Swap confirm and cancel", "", "Which button confirms in these menus. Off: A confirms and B cancels, as on a Nintendo controller. On: the other way round, for a PlayStation controller where X should confirm and O cancel. The game's buttons don't change.", |ui| {
              look::switch(ui, &mut settings.pad_swap_confirm);
          });
@@ -7857,7 +7857,7 @@ index a3479cf..6c7a39d 100644
          let raw = settings.pad.raw.clone();
          egui::Grid::new("controller").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
              for (i, (name, button)) in settings.pad.all_mut().into_iter().enumerate() {
-@@ -1305,11 +1370,12 @@ impl Menus {
+@@ -1310,11 +1375,12 @@ impl Menus {
  fn tab_help(tab: usize) -> &'static str {
      match tab {
          0 => "The window and how the console's two screens are laid out in it, and the menus' language.",
@@ -7872,7 +7872,7 @@ index a3479cf..6c7a39d 100644
          _ => "Zakuro's own shortcuts, on the keyboard and on a controller. A controller shortcut can be one button or two held together, like L2 + R2 or L3 + R3. Esc always opens the menu.",
      }
  }
-@@ -1327,20 +1393,6 @@ fn graphics_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
+@@ -1332,20 +1398,6 @@ fn graphics_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
      look::row(ui, help, "Internal resolution", "of the 3D", "How many times the console's resolution the 3D is drawn at. Past what the window shows, the extra pixels smooth the edges, at a cost to the GPU that grows fast.", |ui| {
          ui.add_enabled_ui(gpu, |ui| look::pick(ui, &mut settings.resolution, &SCALES));
      });
@@ -7893,7 +7893,7 @@ index a3479cf..6c7a39d 100644
  }
  
  fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, actions: &mut Vec<Action>) {
-@@ -1367,7 +1419,7 @@ fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, a
+@@ -1372,7 +1424,7 @@ fn textures_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, a
      });
  }
  
@@ -7902,7 +7902,7 @@ index a3479cf..6c7a39d 100644
      look::section(ui, "Console");
      look::row(ui, help, "CPU clock", "an overclock", "Lets the console's CPU do more between two refreshes, like Citra's clock setting: games that slow down where there's a lot going on (battles, busy places, a higher frame rate) keep their speed. Only the recompiled code runs faster. Higher costs your PC more, and a game that times itself by how much its CPU gets done could act up; 100% is the console's.", |ui| {
          look::segments(ui, &mut settings.cpu_clock, &[(100u32, "100%"), (150, "150%"), (200, "200%"), (300, "300%")]);
-@@ -1385,44 +1437,6 @@ fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, act
+@@ -1390,44 +1442,6 @@ fn system_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String, act
      look::row(ui, help, "Fast forward limit", "a shortcut toggles it", "Maximum speed relative to normal play. 200% is twice as fast. Click to type a percentage or drag to adjust. The sound plays sped up by the same amount at its normal pitch. Tab or R3 toggle it by default (Settings > Shortcuts).", |ui| {
          ui.add(egui::DragValue::new(&mut settings.fast_forward_percent).range(100..=u32::MAX).speed(1.0).suffix("%").update_while_editing(false));
      });
@@ -7947,7 +7947,7 @@ index a3479cf..6c7a39d 100644
  }
  
  fn sound_tab(ui: &mut egui::Ui, settings: &mut Settings, help: &mut String) {
-@@ -1789,6 +1803,11 @@ mod pad_tests {
+@@ -1794,6 +1808,11 @@ mod pad_tests {
      fn the_focus_walks_every_tab_and_stays_in_view() {
          for tab in 0..SETTINGS_TABS {
              let mut run = Run::new(tab);
@@ -7998,10 +7998,10 @@ index 6d8b6b7..28b9179 100644
 +    build::build(rom, &options, events)
 +}
 diff --git a/crates/zakuro/src/settings.rs b/crates/zakuro/src/settings.rs
-index ce4abda..fa3129b 100644
+index 818c0b2..eff7af2 100644
 --- a/crates/zakuro/src/settings.rs
 +++ b/crates/zakuro/src/settings.rs
-@@ -301,7 +301,7 @@ impl CameraSource {
+@@ -329,7 +329,7 @@ impl CameraSource {
  pub enum MicrophoneSource {
      /// the computer's mic, only open while a game listens
      Computer,
@@ -8010,70 +8010,70 @@ index ce4abda..fa3129b 100644
      /// the default, since some games listen all the time (Super Mario 3D Land from its start) and the computer's
      /// mic would stay open w/ them
      #[default]
-@@ -544,7 +544,7 @@ pub enum ShortcutAction {
+@@ -572,7 +572,7 @@ pub enum ShortcutAction {
      OtherScreen,
      TextureDump,
      Fullscreen,
 -    Blow,
 +    ToggleMute,
+     ToggleTouch,
  }
  
- impl ShortcutAction {
-@@ -559,7 +559,7 @@ impl ShortcutAction {
+@@ -588,7 +588,7 @@ impl ShortcutAction {
          ShortcutAction::OtherScreen,
          ShortcutAction::TextureDump,
          ShortcutAction::Fullscreen,
 -        ShortcutAction::Blow,
 +        ShortcutAction::ToggleMute,
+         ShortcutAction::ToggleTouch,
      ];
  
-     pub fn name(self) -> &'static str {
-@@ -574,7 +574,7 @@ impl ShortcutAction {
+@@ -604,7 +604,7 @@ impl ShortcutAction {
              ShortcutAction::OtherScreen => "Switch visible screen",
              ShortcutAction::TextureDump => "Texture dump on / off",
              ShortcutAction::Fullscreen => "Fullscreen",
 -            ShortcutAction::Blow => "Blow into the mic, held",
 +            ShortcutAction::ToggleMute => "Toggle mute",
+             ShortcutAction::ToggleTouch => "Show / hide the touch screen",
          }
      }
- }
-@@ -593,7 +593,7 @@ pub struct Shortcuts {
+@@ -624,7 +624,7 @@ pub struct Shortcuts {
      pub other_screen: Shortcut,
      pub texture_dump: Shortcut,
      pub fullscreen: Shortcut,
 -    pub blow: Shortcut,
 +    pub toggle_mute: Shortcut,
+     pub toggle_touch: Shortcut,
  }
  
- impl Default for Shortcuts {
-@@ -609,7 +609,7 @@ impl Default for Shortcuts {
+@@ -641,7 +641,7 @@ impl Default for Shortcuts {
              other_screen: Shortcut::default(),
              texture_dump: Shortcut::new(Some(KeyCode::F10), &[]),
              fullscreen: Shortcut::new(Some(KeyCode::F11), &[]),
 -            blow: Shortcut::new(Some(KeyCode::KeyM), &[]),
 +            toggle_mute: Shortcut::new(Some(KeyCode::KeyM), &[]),
+             toggle_touch: Shortcut::new(Some(KeyCode::F8), &[]),
          }
      }
- }
-@@ -627,7 +627,7 @@ impl Shortcuts {
+@@ -660,7 +660,7 @@ impl Shortcuts {
              ShortcutAction::OtherScreen => &self.other_screen,
              ShortcutAction::TextureDump => &self.texture_dump,
              ShortcutAction::Fullscreen => &self.fullscreen,
 -            ShortcutAction::Blow => &self.blow,
 +            ShortcutAction::ToggleMute => &self.toggle_mute,
+             ShortcutAction::ToggleTouch => &self.toggle_touch,
          }
      }
- 
-@@ -643,7 +643,7 @@ impl Shortcuts {
+@@ -677,7 +677,7 @@ impl Shortcuts {
              ShortcutAction::OtherScreen => &mut self.other_screen,
              ShortcutAction::TextureDump => &mut self.texture_dump,
              ShortcutAction::Fullscreen => &mut self.fullscreen,
 -            ShortcutAction::Blow => &mut self.blow,
 +            ShortcutAction::ToggleMute => &mut self.toggle_mute,
+             ShortcutAction::ToggleTouch => &mut self.toggle_touch,
          }
      }
- 
-@@ -686,6 +686,8 @@ pub use zakuro_core::game_profile::RightStickDpad;
+@@ -721,6 +721,8 @@ pub use zakuro_core::game_profile::RightStickDpad;
  #[serde(default)]
  pub struct GameSettings {
      pub frame_rate: Option<u32>,
@@ -8082,7 +8082,7 @@ index ce4abda..fa3129b 100644
      pub right_stick_dpad: Option<RightStickDpad>,
      pub hardware_rasterizer: Option<bool>,
      pub resolution: Option<u32>,
-@@ -908,17 +910,19 @@ impl Settings {
+@@ -949,17 +951,19 @@ impl Settings {
          settings
      }
  
@@ -8108,7 +8108,7 @@ index ce4abda..fa3129b 100644
      /// does a game have anything of its own
      pub fn has_own(&self, program_id: u64) -> bool {
          self.per_game.contains_key(&game_key(program_id))
-@@ -1073,6 +1077,10 @@ mod tests {
+@@ -1114,6 +1118,10 @@ mod tests {
      #[test]
      fn shortcuts_move_and_default() {
          let mut shortcuts = Shortcuts::default();

@@ -26,7 +26,7 @@ permissions:
 
 env:
   ZAKURO_REPO: https://github.com/joao-rab/zakuro-plus.git
-  ZAKURO_COMMIT: 'f98c245ae99291e6ed6522e001089dc5491a1e56'     # Zakuro Plus, the base of kit/zakuro-local.patch
+  ZAKURO_COMMIT: '7832a8044daf35cfcd5755bd13c83040d7e1a10d'     # Zakuro Plus, the base of kit/zakuro-local.patch
   # Both tags and manual releases use the original full optimization profile.
   CARGO_PROFILE_RELEASE_LTO: ${{ (github.ref_type == 'tag' || inputs.version != '') && 'fat' || 'thin' }}
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ (github.ref_type == 'tag' || inputs.version != '') && '1' || '16' }}
