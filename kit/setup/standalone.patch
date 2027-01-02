@@ -1,6 +1,8 @@
+diff --git a/crates/zakuro-standalone/src/main.rs b/crates/zakuro-standalone/src/main.rs
+index 8665967..c18fed8 100644
 --- a/crates/zakuro-standalone/src/main.rs
 +++ b/crates/zakuro-standalone/src/main.rs
-@@ -68,6 +68,23 @@
+@@ -68,6 +68,23 @@ fn run() -> Result<(), String> {
      if managed && root.is_none() {
          return Err("RecompLauncher did not provide a data folder.".into());
      }
@@ -24,7 +26,7 @@
      let mut dir = root.map(PathBuf::from).unwrap_or_else(|| bin.to_owned());
      let mut preparing = false;
      let mut copy = None;
-@@ -76,6 +93,7 @@
+@@ -76,6 +93,7 @@ fn run() -> Result<(), String> {
          match arg.to_str() {
              Some("--help" | "-h") => {
                  println!("{game} Recomp v{version}\n\

@@ -76,10 +76,10 @@ index 3cc2d3f..71bd94a 100644
      let lib = data.join("recompiled").join(format!("{id}.{}", std::env::consts::DLL_EXTENSION));
  
 diff --git a/crates/zakuro/src/lib.rs b/crates/zakuro/src/lib.rs
-index 8346acd..d9a833e 100644
+index 7d84024..276fb64 100644
 --- a/crates/zakuro/src/lib.rs
 +++ b/crates/zakuro/src/lib.rs
-@@ -1581,6 +1581,10 @@ impl App {
+@@ -1649,6 +1649,10 @@ impl App {
      /// puts games in line to recompile after the ones already there, each getting its turn once the one b4 it is done
      /// download says the player agreed to download a compiler if there's none
      fn recompile(&mut self, games: Vec<Wanted>, download: bool) {

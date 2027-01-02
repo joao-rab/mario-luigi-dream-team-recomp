@@ -116,6 +116,7 @@ Press **Esc** or **F1** to open the menu. Choose **Settings → Display → Lang
 | F4 | — | Load the selected slot |
 | F5 | — | Toggle custom textures |
 | Tab | R3 | Toggle fast forward |
+| F7 | — | Swap the screens in the touch screen over the top one layout |
 | F8 | — | Show or hide the touch screen over the top one |
 | F9 | — | Cycle screen layouts |
 | F10 | — | Toggle texture dumping |
@@ -124,7 +125,7 @@ Press **Esc** or **F1** to open the menu. Choose **Settings → Display → Lang
 
 ### Touch screen over the top one
 
-Press F9 until the touch screen appears over the top one, or press F8 while only the top screen is showing. F8 then hides and shows it. Set its size (10% to 60% of the top screen's width) and corner under **Settings → Display**. The mouse works as the stylus on it.
+Press F9 until the touch screen appears over the top one, or press F8 while only the top screen is showing. F8 then hides and shows it. F7 swaps the two, so the touch screen is the big one and the top screen sits in the corner. Set its size (10% to 60% of the top screen's width) and corner under **Settings → Display**. The mouse works as the stylus on it.
 
 ### Help and bug reports
 
@@ -185,7 +186,7 @@ Install Rust 1.100.1. On Ubuntu, install build-essential, pkg-config, libasound2
 
 ```sh
 git clone https://github.com/joao-rab/zakuro-plus.git ../dreamteam-runtime
-git -C ../dreamteam-runtime checkout 7832a8044daf35cfcd5755bd13c83040d7e1a10d
+git -C ../dreamteam-runtime checkout a33312642aa05aef5c9a20f17690c90880cb8412
 git -C ../dreamteam-runtime apply "$PWD/kit/zakuro-local.patch"
 git -C ../dreamteam-runtime apply "$PWD/kit/recomplauncher.patch"
 (cd ../dreamteam-runtime && cargo +1.100.1 build --release --locked -p zakuro-standalone)
