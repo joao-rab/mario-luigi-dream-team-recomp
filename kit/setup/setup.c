@@ -2,7 +2,7 @@
  * The window is the Tales of Hearts R kit's setup design (design.h, languages.h); the steps run here, on a thread:
  *   1. checks the ROM (a 3DS title, decrypted) and the compiler; with none on the machine, and the player's yes, Zig is
  *      downloaded into _build (as Zakuro does: Zig's mirrors, then ziglang.org, checked against its SHA-256)
- *   2. copies this executable and its support files and copies the ROM into the install folder (game\)
+ *   2. writes the program (MarioLuigiDreamTeam.exe, with integrated setup); the ROM stays where it is
  *   3. 3dsrecomp build <ROM> <install>\_build\out: the game's code to C, compiled into a DLL
  *   4. the DLL into recompiled\. D-pad movement is built into Settings > Mods.
  *   5. _build deleted (Zig with it), unless "Keep build files"
@@ -287,12 +287,6 @@ static void rmtree(const wchar_t *dir) {   /* (SHFileOperation wants a double-NU
 }
 static void mkdirs(const wchar_t *dir) { SHCreateDirectoryExW(NULL, dir, NULL); }
 
-static DWORD CALLBACK copy_progress(LARGE_INTEGER total, LARGE_INTEGER done, LARGE_INTEGER a, LARGE_INTEGER b, DWORD c, DWORD d, HANDLE e, HANDLE f, LPVOID last) {
-	(void)a; (void)b; (void)c; (void)d; (void)e; (void)f;
-	int pct = total.QuadPart ? (int)(done.QuadPart * 100 / total.QuadPart) : 100;
-	if (pct >= *(int *)last + 10) { *(int *)last = pct; post(L"  %d%%\n", pct); }
-	return cancel ? PROGRESS_CANCEL : PROGRESS_CONTINUE;
-}
 
 /* ---- Zig, downloaded for this install only (the release and checksum Zakuro 0.2.33 uses) */
 #define ZIG_NAME L"zig-x86_64-windows-0.17.0"
@@ -425,7 +419,7 @@ static DWORD WINAPI worker(LPVOID arg) {
 	/* 2 */
 	if (!step(1)) goto end;
 	mkdirs(a_dest);
-	const wchar_t *subs[] = { L"game", L"recompiled", L"saves", L"textures", L"cheats", L"states", L"logs", L"data", 0 };
+	const wchar_t *subs[] = { L"recompiled", L"saves", L"textures", L"cheats", L"states", L"logs", L"data", 0 };
 	for (int i = 0; subs[i]; i++) { swprintf(t, MAX_PATH, L"%ls\\%ls", a_dest, subs[i]); mkdirs(t); }
 	if (!install_program()) {
 		post(L"ERROR: could not install the program (error %lu). Close the game and check the extracted files.\n", GetLastError());
@@ -437,27 +431,9 @@ static DWORD WINAPI worker(LPVOID arg) {
 		HANDLE tf = CreateFileW(tc, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL); DWORD tn;
 		if (tf != INVALID_HANDLE_VALUE) { WriteFile(tf, TRACE, sizeof TRACE - 1, &tn, NULL); CloseHandle(tf); }
 	}
-	const wchar_t *name = wcsrchr(a_rom, L'\\'); name = name ? name + 1 : a_rom;
-	swprintf(game_rom, MAX_PATH, L"%ls\\game\\%ls", a_dest, name);
-	{	/* the update goes to game\update.cia, where the game looks for it; with none chosen, that one goes */
-		wchar_t game_upd[MAX_PATH]; swprintf(game_upd, MAX_PATH, L"%ls\\game\\update.cia", a_dest);
-		if (!updated) DeleteFileW(game_upd);
-		else if (_wcsicmp(game_upd, a_upd)) {
-			post(L"  update -> game\\update.cia\n");
-			int last = 0;
-			if (!CopyFileExW(a_upd, game_upd, copy_progress, &last, NULL, 0)) { post(L"ERROR: could not copy the update (error %lu)\n", GetLastError()); goto end; }
-			wcscpy(a_upd, game_upd);
-		}
-	}
-	if (_wcsicmp(game_rom, a_rom)) {
-		/* (one copy of the game in game\: any other ROM there goes) */
-		swprintf(t, MAX_PATH, L"%ls\\game\\*", a_dest);
-		WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW(t, &fd);
-		if (h != INVALID_HANDLE_VALUE) { do { if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && _wcsicmp(fd.cFileName, name) && _wcsicmp(fd.cFileName, L"update.cia")) { swprintf(t, MAX_PATH, L"%ls\\game\\%ls", a_dest, fd.cFileName); DeleteFileW(t); } } while (FindNextFileW(h, &fd)); FindClose(h); }
-		post(L"  %ls -> game\\\n", name);
-		int last = 0;
-		if (!CopyFileExW(a_rom, game_rom, copy_progress, &last, NULL, 0)) { post(L"ERROR: could not copy the game (error %lu)\n", GetLastError()); goto end; }
-	}
+	/* the game (and its update) is read where the player keeps it: data\zakuro\settings.toml names it */
+	if (!GetFullPathNameW(a_rom, MAX_PATH, game_rom, NULL)) wcscpy(game_rom, a_rom);
+	if (updated) { wchar_t u[MAX_PATH]; if (GetFullPathNameW(a_upd, MAX_PATH, u, NULL)) wcscpy(a_upd, u); }
 	/* 3 */
 	if (!step(2)) goto end;
 	swprintf(t, MAX_PATH, L"%ls\\appdata\\3dsrecomp", work); mkdirs(t);
@@ -488,7 +464,6 @@ static DWORD WINAPI worker(LPVOID arg) {
 	swprintf(cmd, 4 * MAX_PATH, L"\"%ls\" build \"%ls\" \"%ls\"", tool, game_rom, out);
 	if (updated) swprintf(cmd + wcslen(cmd), 4 * MAX_PATH - wcslen(cmd), L" --update \"%ls\"", a_upd);
 	int rc = run_child(cmd, work, env);
-	free(env);
 	if (rc) { post(L"ERROR: 3dsrecomp stopped (code %d): see the messages above\n", rc); goto end; }
 	/* 4 */
 	if (!step(3)) goto end;
@@ -513,6 +488,15 @@ static DWORD WINAPI worker(LPVOID arg) {
 		if (updated) { HANDLE m = CreateFileW(mark, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL); if (m != INVALID_HANDLE_VALUE) CloseHandle(m); }
 		else DeleteFileW(mark);
 	}
+	{	/* the program writes the names itself */
+		static wchar_t say[4 * MAX_PATH];
+		swprintf(say, 4 * MAX_PATH, L"\"%ls\\MarioLuigiDreamTeam.exe\" --remember-game \"--game=%ls\"", a_dest, game_rom);
+		if (updated) swprintf(say + wcslen(say), 4 * MAX_PATH - wcslen(say), L" \"--update=%ls\"", a_upd);
+		if (run_child(say, a_dest, env)) { post(L"ERROR: could not write data\\zakuro\\settings.toml\n"); goto end; }
+		swprintf(t, MAX_PATH, L"%ls\\game", a_dest);
+		RemoveDirectoryW(t);   /* (an earlier install's, only if nothing is in it) */
+	}
+	free(env);
 	/* 5 */
 	step(4);
 	if (!a_keep) { rmtree(work); post(L"  _build removed\n"); }

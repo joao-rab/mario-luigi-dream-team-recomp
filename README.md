@@ -20,7 +20,7 @@ This kit supports the **European release** (`00040000000D9000`) and the optional
 | Game | A decrypted EUR copy in `.3ds`, `.cci` or `.cxi` format. Portable preparation also accepts decrypted `.cia` files. |
 | Update | Optional decrypted EUR 1.1 CIA, title ID `0004000E000D9000`, version 1024 |
 | Compiler | GCC, Clang or Zig. Setup can download a checksum-verified copy of Zig for the build. |
-| Storage | Room for a local copy of the game, the compiled library and temporary build files |
+| Storage | Room for the compiled library and temporary build files |
 
 ## Installing
 
@@ -38,7 +38,7 @@ This kit supports the **European release** (`00040000000D9000`) and the optional
 
 ### Updating and recompiling
 
-To upgrade, extract the new package and run its `MarioLuigiDreamTeam.exe --setup` with the existing installation as the destination. Close the game first. To recompile with the installed version, run `MarioLuigiDreamTeam.exe --setup` in the installation folder. **Select the update again if you want to keep playing 1.1.** Leaving that field empty removes the installed update. The installer manages the contents of `game/`, so store your original dumps elsewhere.
+To upgrade, extract the new package and run its `MarioLuigiDreamTeam.exe --setup` with the existing installation as the destination. Close the game first. To recompile with the installed version, run `MarioLuigiDreamTeam.exe --setup` in the installation folder. **Select the update again if you want to keep playing 1.1.** Leaving that field empty plays without the update. **The game reads your ROM and the update where they are**: the setup copies neither; it writes their paths in `data\zakuro\settings.toml`. Don't move or delete them; if you do, opening the game brings the setup back.
 
 Back up your saves before switching versions. The runtime records hints in `recompiled/` while you play. A later build of the same game version can use those hints.
 
@@ -71,7 +71,7 @@ MarioLuigiDreamTeam2/
 ├── MarioLuigiDreamTeam.exe         Windows game and graphical setup
 ├── files/3dsrecomp.exe             Graphical setup helper on Windows
 ├── SDL3.dll                        Controller support on Windows
-├── game/                           Base game and optional update.cia
+├── game/                           RecompLauncher only: its copy of the game and optional update.cia
 ├── recompiled/                     00040000000D9000.dll (.so on Linux) and build hints
 ├── saves/                          In-game saves
 ├── states/00040000000D9000/        Save states

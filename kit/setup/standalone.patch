@@ -1,8 +1,35 @@
 diff --git a/crates/zakuro-standalone/src/main.rs b/crates/zakuro-standalone/src/main.rs
-index 8665967..c18fed8 100644
+index 8665967..3c8eaa0 100644
 --- a/crates/zakuro-standalone/src/main.rs
 +++ b/crates/zakuro-standalone/src/main.rs
-@@ -68,6 +68,23 @@ fn run() -> Result<(), String> {
+@@ -30,6 +30,10 @@ fn title_of(path: &Path) -> Option<String> {
+ }
+ 
+ fn saved_game(dir: &Path) -> Option<PathBuf> {
++    // the setup's ROM (and update), read where the player keeps them; one moved or deleted, there is no game
++    if let Some((rom, update)) = zakuro::remembered_game(dir) {
++        return (rom.is_file() && update.is_none_or(|update| update.is_file())).then_some(rom);
++    }
+     let games = dir.join("game");
+     let prepared = games.join("game.3ds");
+     if prepared.is_file() {
+@@ -63,11 +67,39 @@ fn run() -> Result<(), String> {
+         prepare::compiler_child(cli.skip(1), mode);
+     }
+ 
++    // local: the setup, naming in this folder's settings.toml the files it built from
++    if cli.peek().is_some_and(|arg| arg == "--remember-game") {
++        let (mut rom, mut update) = (None, None);
++        for arg in cli.skip(1) {
++            let arg = arg.into_string().map_err(|_| "Zakuro requires Unicode arguments.")?;
++            if let Some(path) = arg.strip_prefix("--game=") { rom = Some(PathBuf::from(path)) }
++            if let Some(path) = arg.strip_prefix("--update=") { update = Some(PathBuf::from(path)) }
++        }
++        return zakuro::remember_game(bin, Some(&rom.ok_or("--remember-game needs --game=PATH.")?), update.as_deref());
++    }
++
+     let managed = std::env::var("RECOMPLAUNCHER").as_deref() == Ok("1");
+     let root = std::env::var_os("RECOMPLAUNCHER_DATA").filter(|p| !p.is_empty());
      if managed && root.is_none() {
          return Err("RecompLauncher did not provide a data folder.".into());
      }
@@ -26,7 +53,7 @@ index 8665967..c18fed8 100644
      let mut dir = root.map(PathBuf::from).unwrap_or_else(|| bin.to_owned());
      let mut preparing = false;
      let mut copy = None;
-@@ -76,6 +93,7 @@ fn run() -> Result<(), String> {
+@@ -76,6 +108,7 @@ fn run() -> Result<(), String> {
          match arg.to_str() {
              Some("--help" | "-h") => {
                  println!("{game} Recomp v{version}\n\
@@ -34,3 +61,199 @@ index 8665967..c18fed8 100644
                      zakuro-standalone --prepare [--game=PATH] [--data-dir PATH]\n\
                      zakuro-standalone [--data-dir PATH] [--fullscreen] [--interpreter]", game = CONFIG.name, version = CONFIG.version);
                  return Ok(());
+@@ -103,7 +136,7 @@ fn run() -> Result<(), String> {
+         message(error);
+     };
+     let Some(rom) = copy.or_else(|| saved_game(&dir)) else {
+-        let error = format!("No game in {}. Run the setup or use --prepare --game=PATH.", dir.join("game").display());
++        let error = format!("No game in {} (or a file named in data/zakuro/settings.toml is gone). Run the setup or use --prepare --game=PATH.", dir.display());
+         setup_needed(&error);
+         return Ok(());
+     };
+@@ -120,7 +153,7 @@ fn run() -> Result<(), String> {
+     if managed && (!lib.is_file() || !dir.join("prepared-version").is_file()) {
+         setup_needed("Run preparation to install the native game library.");
+     }
+-    for sub in ["game", "recompiled", "saves", "textures", "cheats", "states", "logs", "data"] {
++    for sub in ["recompiled", "saves", "textures", "cheats", "states", "logs", "data"] {
+         std::fs::create_dir_all(dir.join(sub)).map_err(|error| format!("Could not create {sub}: {error}"))?;
+     }
+ 
+@@ -136,6 +169,11 @@ fn run() -> Result<(), String> {
+             std::env::set_var("XDG_CACHE_HOME", data.join("cache"));
+         }
+         std::env::set_var("ZAKURO_GAME_LAYOUT", "1");
++        if let Some((_, update)) = zakuro::remembered_game(&dir) {
++            std::env::set_var("ZAKURO_GAME_UPDATE", update.unwrap_or_default());
++        } else {
++            std::env::remove_var("ZAKURO_GAME_UPDATE");
++        }
+         std::env::set_var("ZAKURO_WINDOW_TITLE", format!("{} Recomp v{}", CONFIG.name, CONFIG.version));
+     }
+ 
+diff --git a/crates/zakuro-standalone/src/prepare.rs b/crates/zakuro-standalone/src/prepare.rs
+index 71bd94a..320dd4a 100644
+--- a/crates/zakuro-standalone/src/prepare.rs
++++ b/crates/zakuro-standalone/src/prepare.rs
+@@ -49,6 +49,10 @@ pub fn run(bin: &Path, data: &Path, input: Option<&Path>) -> Result<(), String>
+     let same_build = !modded && fs::read_to_string(&stamp).as_deref().ok() == Some(version);
+     if same_copy && lib.is_file() && same_build {
+         remove_work(&work).map_err(fs_error)?;
++        // (the program plays its own copy now, not one the setup had named)
++        if input.is_some() {
++            zakuro::remember_game(data, None, None).map_err(|err| format!("Could not write settings.toml: {err}"))?;
++        }
+         println!("progress 1 Already built");
+         return Ok(());
+     }
+@@ -135,6 +139,9 @@ pub fn run(bin: &Path, data: &Path, input: Option<&Path>) -> Result<(), String>
+     }
+     fs::write(work.join("prepared-version"), if modded { "dt-plus-modded" } else { version }).map_err(fs_error)?;
+     fs::rename(work.join("prepared-version"), stamp).map_err(fs_error)?;
++    if input.is_some() {
++        zakuro::remember_game(data, None, None).map_err(|err| format!("Could not write settings.toml: {err}"))?;
++    }
+     remove_work(&work).map_err(fs_error)?;
+     println!("progress 1 Ready to play");
+     Ok(())
+diff --git a/crates/zakuro/src/lib.rs b/crates/zakuro/src/lib.rs
+index 276fb64..80f9fbb 100644
+--- a/crates/zakuro/src/lib.rs
++++ b/crates/zakuro/src/lib.rs
+@@ -21,6 +21,7 @@ mod recompile;
+ pub use recompile::{prepare_dream_team, dream_team_build};
+ mod report;
+ mod settings;
++pub use settings::{remember_game, remembered_game};
+ pub mod zig;
+ 
+ use std::path::{Path, PathBuf};
+@@ -905,6 +906,12 @@ impl App {
+             config.dlc = dlc.into_iter().map(|dlc| dlc.path).collect();
+             config.dlp_child = dlp_child.map(|child| child.path);
+         }
++        // local: a ROM read where the player keeps it has only the update the setup was given, whatever lies beside it
++        if let Some(update) = std::env::var_os("ZAKURO_GAME_UPDATE") {
++            config.update = Some(PathBuf::from(update)).filter(|update| !update.as_os_str().is_empty());
++            config.dlc = Vec::new();
++            config.dlp_child = None;
++        }
+         // a recording starts the clock at a known time, for playing it back
+         let record = std::env::var_os("ZAKURO_RECORD").map(PathBuf::from);
+         let clock = zakuro_core::memory::config::host_clock();
+diff --git a/crates/zakuro/src/recompile.rs b/crates/zakuro/src/recompile.rs
+index 28b9179..0acc9f0 100644
+--- a/crates/zakuro/src/recompile.rs
++++ b/crates/zakuro/src/recompile.rs
+@@ -390,9 +390,18 @@ mod tests {
+     }
+ }
+ 
++/// local: the update the setup named, else (a folder with its own copy of the game) game\update.cia
++fn game_update(data: &Path) -> PathBuf {
++    match crate::remembered_game(data) {
++        // (none chosen: a path that is not there)
++        Some((_, update)) => update.unwrap_or_default(),
++        None => data.join("game/update.cia"),
++    }
++}
++
+ /// Use the same update and mod handling as the library's Recompile command.
+ pub fn dream_team_build(data: &Path) -> Result<(&'static str, bool), String> {
+-    let path = data.join("game/update.cia");
++    let path = game_update(data);
+     let modded = zakuro_core::mods::present(data, 0x0004_0000_000D_9000);
+     if !path.exists() {
+         return Ok(("dt-plus-1-base", modded));
+@@ -406,7 +415,7 @@ pub fn dream_team_build(data: &Path) -> Result<(&'static str, bool), String> {
+ 
+ pub fn prepare_dream_team(rom: &Path, data: &Path, out: &Path, compiler: Compiler,
+     events: &(dyn Fn(Event) + Sync)) -> Result<PathBuf, String> {
+-    let path = data.join("game/update.cia");
++    let path = game_update(data);
+     let update = path.is_file().then_some(path.as_path());
+     let changes = Changes::read(rom, update, 0x0004_0000_000D_9000, Some(data));
+     if update.is_some() && changes.as_ref().and_then(|c| c.code.as_ref()).is_none() {
+diff --git a/crates/zakuro/src/settings.rs b/crates/zakuro/src/settings.rs
+index 6e8615e..e44e8bc 100644
+--- a/crates/zakuro/src/settings.rs
++++ b/crates/zakuro/src/settings.rs
+@@ -758,6 +758,9 @@ pub struct GameSettings {
+ pub struct Settings {
+     /// the folder the library lists games from
+     pub games: Option<PathBuf>,
++    /// local: the game's ROM and update where the player keeps them, set by the setup
++    pub rom: Option<PathBuf>,
++    pub update: Option<PathBuf>,
+     /// the console's system language, titles pick their localized text and files by it
+     #[serde(deserialize_with = "or_default")]
+     pub language: Language,
+@@ -860,6 +863,8 @@ impl Default for Settings {
+     fn default() -> Self {
+         Settings {
+             games: None,
++            rom: None,
++            update: None,
+             language: Language::English,
+             renderer: Renderer::Vulkan,
+             hardware_rasterizer: true,
+@@ -1016,6 +1021,59 @@ impl Settings {
+     }
+ }
+ 
++/// local: only these lines are read here, the rest of the file is the game's (console_id is a u64 that is often above
++/// what a plain TOML value takes)
++#[derive(serde::Deserialize)]
++struct Named {
++    rom: Option<PathBuf>,
++    update: Option<PathBuf>,
++}
++
++fn named(data: &Path) -> Option<Named> {
++    toml::from_str(&std::fs::read_to_string(data.join("data/zakuro/settings.toml")).ok()?).ok()
++}
++
++/// local: the ROM and the update the setup was given, read where the player keeps them; none for a folder whose copy
++/// is in game\
++pub fn remembered_game(data: &Path) -> Option<(PathBuf, Option<PathBuf>)> {
++    let named = named(data)?;
++    Some((named.rom?, named.update))
++}
++
++/// local: names them in the install's settings.toml (none takes the names out), everything else in it stays as it is
++pub fn remember_game(data: &Path, rom: Option<&Path>, update: Option<&Path>) -> Result<(), String> {
++    let path = data.join("data/zakuro/settings.toml");
++    let text = match std::fs::read_to_string(&path) {
++        Ok(text) => text,
++        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
++        Err(error) => return Err(error.to_string()),
++    };
++    // (a file that doesn't read is the game's to set aside, not to be written over here)
++    toml::from_str::<Named>(&text).map_err(|error| error.to_string())?;
++    let mut written = String::new();
++    for (key, value) in [("rom", rom), ("update", update)] {
++        if let Some(value) = value {
++            let value = value.to_str().ok_or("the path has characters a settings file can't hold")?;
++            let line = toml::Table::from_iter([(key.to_owned(), toml::Value::String(value.into()))]);
++            written.push_str(&toml::to_string(&line).map_err(|error| error.to_string())?);
++        }
++    }
++    // the file's own lines go: they are among the keys before the first [table]
++    let mut top = true;
++    for line in text.split_inclusive('\n') {
++        let start = line.trim_start();
++        top &= !start.starts_with('[');
++        let ours = ["rom", "update"].iter().any(|key| start.strip_prefix(key).is_some_and(|rest| rest.trim_start().starts_with('=')));
++        if !(top && ours) {
++            written.push_str(line);
++        }
++    }
++    if written == text {
++        return Ok(());
++    }
++    write(&path, &written).map_err(|error| error.to_string())
++}
++
+ fn write(path: &Path, text: &str) -> std::io::Result<()> {
+     if let Some(dir) = path.parent() {
+         std::fs::create_dir_all(dir)?;
